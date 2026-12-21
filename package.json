@@ -1,0 +1,28 @@
+{
+  "name": "yawstick-engine",
+  "version": "0.1.0",
+  "description": "Stickman Studio: narration script to low-poly stickman shorts, one approved shot at a time",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test dist/tests/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lyleorilla/yawStick-engine.git"
+  },
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lyleorilla/yawStick-engine/issues"
+  },
+  "homepage": "https://github.com/lyleorilla/yawStick-engine#readme",
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.1.2"
+  }
+}

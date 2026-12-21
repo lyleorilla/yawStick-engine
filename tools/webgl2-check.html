@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>WebGL2 check — Stickman Studio</title>
+</head>
+<body>
+  <pre id="out">running check…</pre>
+  <script>
+    const out = document.getElementById('out');
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = gl ? gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : '(no context)';
+    out.textContent = 'WEBGL2: ' + (gl ? 'yes' : 'no') + '\nrenderer: ' + renderer;
+  </script>
+</body>
+</html>
