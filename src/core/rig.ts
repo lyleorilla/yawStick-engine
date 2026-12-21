@@ -62,3 +62,22 @@ export const WEARABLE_ENVELOPE = {
   center: [0, 0.14, 0] as Vec3,
   size: [0.48, 0.46, 0.48] as Vec3,
 };
+
+export type AxisLimit = { min: number; max: number };
+export type JointLimits = { x: AxisLimit; y: AxisLimit; z: AxisLimit };
+
+export const JOINT_LIMITS: Record<RigJoint, JointLimits> = {
+  hips: { x: { min: -10, max: 10 }, y: { min: -15, max: 15 }, z: { min: -10, max: 10 } },
+  torso: { x: { min: -45, max: 45 }, y: { min: -35, max: 35 }, z: { min: -30, max: 30 } },
+  head: { x: { min: -50, max: 50 }, y: { min: -80, max: 80 }, z: { min: -40, max: 40 } },
+  upper_arm_l: { x: { min: -180, max: 45 }, y: { min: -60, max: 60 }, z: { min: -20, max: 100 } },
+  upper_arm_r: { x: { min: -180, max: 45 }, y: { min: -60, max: 60 }, z: { min: -100, max: 20 } },
+  lower_arm_l: { x: { min: 0, max: 145 }, y: { min: 0, max: 0 }, z: { min: 0, max: 0 } },
+  lower_arm_r: { x: { min: 0, max: 145 }, y: { min: 0, max: 0 }, z: { min: 0, max: 0 } },
+  upper_leg_l: { x: { min: -95, max: 50 }, y: { min: -25, max: 25 }, z: { min: -25, max: 25 } },
+  upper_leg_r: { x: { min: -95, max: 50 }, y: { min: -25, max: 25 }, z: { min: -25, max: 25 } },
+  lower_leg_l: { x: { min: 0, max: 135 }, y: { min: 0, max: 0 }, z: { min: 0, max: 0 } },
+  lower_leg_r: { x: { min: 0, max: 135 }, y: { min: 0, max: 0 }, z: { min: 0, max: 0 } },
+  foot_l: { x: { min: -40, max: 40 }, y: { min: -25, max: 25 }, z: { min: -15, max: 15 } },
+  foot_r: { x: { min: -40, max: 40 }, y: { min: -25, max: 25 }, z: { min: -15, max: 15 } },
+};
