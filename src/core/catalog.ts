@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { EMPTY_WEARABLE_ID, SLOTS } from './refs.js';
-import { RIG_JOINTS, type Vec3 } from './rig.js';
+import { mirrorJoint, RIG_JOINTS, type RigJoint, type Vec3 } from './rig.js';
 
 export type PartKind = 'box' | 'cylinder' | 'cone' | 'icosahedron';
 
@@ -12,6 +12,8 @@ export type AssetPart = {
   rot: Vec3;
   color: string;
   fit?: 'bone';
+  anchor?: RigJoint;
+  tag?: string;
 };
 
 export type AssetDef = {
@@ -30,6 +32,8 @@ export type WearableDef = {
 };
 
 const ID_RE = /^[a-z0-9_]{1,64}$/;
+const TAG_RE = /^[a-z0-9_-]{1,32}$/;
+const HIDES_ENTRY_RE = /^[a-z0-9_]{1,64}(:[a-z0-9_-]{1,32})?$/;
 const HEX_RE = /^#[0-9a-f]{6}$/;
 const PART_KINDS: readonly PartKind[] = ['box', 'cylinder', 'cone', 'icosahedron'];
 const MAX_ASSET_PARTS = 24;
@@ -67,6 +71,16 @@ function checkPart(file: string, raw: unknown, allowFit: boolean): AssetPart {
   if (p.fit === 'bone' && !allowFit) fail(file, 'part.fit is only allowed on wearables');
   const part: AssetPart = { kind: p.kind as PartKind, size, pos, rot, color };
   if (p.fit === 'bone') part.fit = 'bone';
+  if (p.anchor !== undefined) {
+    if (typeof p.anchor !== 'string' || !(RIG_JOINTS as readonly string[]).includes(p.anchor)) {
+      fail(file, `part.anchor must be one of ${RIG_JOINTS.join(', ')}`);
+    }
+    part.anchor = p.anchor as RigJoint;
+  }
+  if (p.tag !== undefined) {
+    if (typeof p.tag !== 'string' || !TAG_RE.test(p.tag)) fail(file, 'part.tag must match ^[a-z0-9_-]{1,32}$');
+    part.tag = p.tag;
+  }
   return part;
 }
 
@@ -99,8 +113,11 @@ export function loadWearable(repoRoot: string, id: string): WearableDef {
     fail(file, `anchor must be one of ${RIG_JOINTS.join(', ')}`);
   }
   const parts = checkParts(file, def.parts, MAX_WEARABLE_PARTS, true);
-  if (!Array.isArray(def.hides) || !def.hides.every((h) => typeof h === 'string' && ID_RE.test(h))) {
-    fail(file, 'hides must be an array of wearable ids or slot names');
+  if (
+    !Array.isArray(def.hides) ||
+    !def.hides.every((h) => typeof h === 'string' && (HIDES_ENTRY_RE.test(h) || (SLOTS as readonly string[]).includes(h)))
+  ) {
+    fail(file, 'hides entries must be wearable ids, or a slot, or slot:tag');
   }
   return {
     id,
@@ -115,6 +132,17 @@ export type AssetCatalogEntry = {
   id: string;
   size: Vec3;
 };
+
+export function bonesCovered(w: WearableDef): RigJoint[] {
+  const out = new Set<RigJoint>();
+  for (const p of w.parts) {
+    const anchor = p.anchor ?? w.anchor;
+    out.add(anchor);
+    const mirrored = mirrorJoint(anchor);
+    if (mirrored !== anchor) out.add(mirrored);
+  }
+  return [...out].sort();
+}
 
 export function assetCatalog(repoRoot: string): AssetCatalogEntry[] {
   const dir = path.join(repoRoot, 'library', 'assets');

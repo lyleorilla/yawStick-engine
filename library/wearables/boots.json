@@ -5,6 +5,7 @@
   "hides": [],
   "parts": [
     { "kind": "box", "size": [0.14, 0.18, 0.22], "pos": [0, -0.03, 0.02], "rot": [0, 0, 0], "color": "primary" },
-    { "kind": "box", "size": [0.15, 0.04, 0.24], "pos": [0, -0.1, 0.03], "rot": [0, 0, 0], "color": "secondary" }
+    { "kind": "box", "size": [0.15, 0.04, 0.24], "pos": [0, -0.1, 0.03], "rot": [0, 0, 0], "color": "secondary" },
+    { "kind": "cylinder", "size": [0.11, 0.5, 0.11], "pos": [0, -0.0875, 0], "rot": [0, 0, 0], "color": "primary", "fit": "bone", "anchor": "lower_leg_l" }
   ]
 }

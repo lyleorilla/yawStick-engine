@@ -48,6 +48,7 @@ You write **JSON only**. You never write three.js, HTML or JavaScript.
 ```
 - `t` and `dur` are seconds from the start of the shot, and nothing may run past `duration_s`.
 - `duration_s` = words in `narration` / 3.5, rounded to 0.5 s, minimum 2 s.
+- All rotations, including `rot_y`, are in degrees.
 
 ## Allowed actions
 `idle`, `walk` (needs `to`), `run` (needs `to`), `turn` (needs `face_toward`: a point or actor id), `look` (needs `at`),

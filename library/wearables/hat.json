@@ -2,7 +2,7 @@
   "id": "hat",
   "slot": "hat",
   "anchor": "head",
-  "hides": ["hair"],
+  "hides": ["hair:crown"],
   "parts": [
     { "kind": "cylinder", "size": [0.38, 0.03, 0.38], "pos": [0, 0.21, 0], "rot": [0, 0, 0], "color": "primary" },
     { "kind": "cylinder", "size": [0.24, 0.1, 0.24], "pos": [0, 0.275, 0], "rot": [0, 0, 0], "color": "secondary" }

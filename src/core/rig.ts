@@ -36,7 +36,29 @@ export const BONE_LENGTHS: Record<RigJoint, number> = {
   foot_r: 0.12,
 };
 
-export const HEAD_BBOX = {
-  center: [0, 0.13, 0] as Vec3,
-  size: [0.4, 0.4, 0.4] as Vec3,
+export const RIG_OFFSETS: Record<RigJoint, { parent: RigJoint | null; offset: Vec3 }> = {
+  hips: { parent: null, offset: [0, 0.87, 0] },
+  torso: { parent: 'hips', offset: [0, 0, 0] },
+  head: { parent: 'torso', offset: [0, 0.5, 0] },
+  upper_arm_l: { parent: 'torso', offset: [0.21, 0.45, 0] },
+  upper_arm_r: { parent: 'torso', offset: [-0.21, 0.45, 0] },
+  lower_arm_l: { parent: 'upper_arm_l', offset: [0, -0.3, 0] },
+  lower_arm_r: { parent: 'upper_arm_r', offset: [0, -0.3, 0] },
+  upper_leg_l: { parent: 'hips', offset: [0.1, 0, 0] },
+  upper_leg_r: { parent: 'hips', offset: [-0.1, 0, 0] },
+  lower_leg_l: { parent: 'upper_leg_l', offset: [0, -0.4, 0] },
+  lower_leg_r: { parent: 'upper_leg_r', offset: [0, -0.4, 0] },
+  foot_l: { parent: 'lower_leg_l', offset: [0, -0.35, 0] },
+  foot_r: { parent: 'lower_leg_r', offset: [0, -0.35, 0] },
+};
+
+export function mirrorJoint(joint: RigJoint): RigJoint {
+  if (joint.endsWith('_l')) return `${joint.slice(0, -2)}_r` as RigJoint;
+  if (joint.endsWith('_r')) return `${joint.slice(0, -2)}_l` as RigJoint;
+  return joint;
+}
+
+export const WEARABLE_ENVELOPE = {
+  center: [0, 0.14, 0] as Vec3,
+  size: [0.48, 0.46, 0.48] as Vec3,
 };

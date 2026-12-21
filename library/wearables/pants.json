@@ -1,10 +1,10 @@
 {
   "id": "pants",
   "slot": "bottom",
-  "anchor": "upper_leg_l",
+  "anchor": "hips",
   "hides": [],
   "parts": [
-    { "kind": "cylinder", "size": [0.1, 1, 0.1], "pos": [0, -0.2, 0], "rot": [0, 0, 0], "color": "primary", "fit": "bone" },
-    { "kind": "cylinder", "size": [0.09, 0.35, 0.09], "pos": [0, -0.575, 0], "rot": [0, 0, 0], "color": "primary" }
+    { "kind": "cylinder", "size": [0.1, 1, 0.1], "pos": [0, -0.2, 0], "rot": [0, 0, 0], "color": "primary", "fit": "bone", "anchor": "upper_leg_l" },
+    { "kind": "cylinder", "size": [0.09, 1, 0.09], "pos": [0, -0.175, 0], "rot": [0, 0, 0], "color": "primary", "fit": "bone", "anchor": "lower_leg_l" }
   ]
 }
