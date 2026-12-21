@@ -48,9 +48,13 @@ function realpathBest(p: string): string {
   return path.join(realpathSync(cur), ...rest);
 }
 
-export function resolveWorkspace(repoRootDir: string, env: Record<string, string | undefined> = process.env): string {
+export function resolveWorkspace(
+  repoRootDir: string,
+  env: Record<string, string | undefined> = process.env,
+  home: string = homedir(),
+): string {
   const configured = env.STICKMAN_PRODUCTIONS_DIR?.trim();
-  const ws = configured ? configured : defaultWorkspacePath();
+  const ws = configured ? configured : defaultWorkspacePath(home);
   if (!path.isAbsolute(ws)) throw new Error(`workspace must be an absolute path: ${ws}`);
   if (!existsSync(ws)) throw new Error(`workspace does not exist: ${ws}`);
   const real = realpathSync(ws);

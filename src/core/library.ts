@@ -49,24 +49,38 @@ export function pullAssets(opts: { repoRoot: string; episodeDir: string }): Asse
     seen.add(w.id);
   }
 
-  const missing = wanted.filter((w) => !existsSync(libraryFile(root, w.kind, w.id)));
+  const lockPath = path.join(episodeDir, 'assets.lock.json');
+  const trackedIds = new Set<string>();
+  if (existsSync(lockPath)) {
+    const raw = JSON.parse(readFileSync(lockPath, 'utf8')) as AssetsLock;
+    if (!Array.isArray(raw.entries)) throw new Error(`corrupt assets.lock.json: ${lockPath}`);
+    for (const entry of raw.entries) trackedIds.add(entry.id);
+  }
+
+  const assetsDir = path.join(episodeDir, 'assets');
+  const missing = wanted.filter((w) => {
+    if (existsSync(libraryFile(root, w.kind, w.id))) return false;
+    const localFile = path.join(assetsDir, `${w.id}.json`);
+    return !existsSync(localFile) || trackedIds.has(w.id);
+  });
   if (missing.length > 0) {
     throw new Error(
       `missing library files: ${missing.map((m) => `${m.kind === 'asset' ? 'assets' : 'wearables'}/${m.id}`).join(', ')}`,
     );
   }
 
-  const assetsDir = path.join(episodeDir, 'assets');
   mkdirSync(assetsDir, { recursive: true });
 
-  const entries: LockEntry[] = wanted.map((w) => {
+  const entries: LockEntry[] = [];
+  for (const w of wanted) {
     const src = libraryFile(root, w.kind, w.id);
+    if (!existsSync(src)) continue;
     copyFileSync(src, path.join(assetsDir, `${w.id}.json`));
-    return { kind: w.kind, id: w.id, sha256: sha256File(src), libraryVersion: version };
-  });
+    entries.push({ kind: w.kind, id: w.id, sha256: sha256File(src), libraryVersion: version });
+  }
 
   const lock: AssetsLock = { entries };
-  writeFileSync(path.join(episodeDir, 'assets.lock.json'), JSON.stringify(lock, null, 2) + '\n');
+  writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n');
   return lock;
 }
 

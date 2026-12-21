@@ -53,10 +53,13 @@ test('resolveWorkspace honours an absolute env override and creates episodes/ on
   fs.rmSync(ws, { recursive: true, force: true });
 });
 
-test('resolveWorkspace falls back to the default path', () => {
-  const resolved = resolveWorkspace(repoRoot(), {});
-  assert.equal(resolved, fs.realpathSync(defaultWorkspacePath()));
-  assert.equal(fs.existsSync(path.join(resolved, 'episodes')), true);
+test('resolveWorkspace falls back to the default path under an injected home', () => {
+  const home = tmp();
+  fs.mkdirSync(path.join(home, 'Stickman Productions'), { recursive: true });
+  const resolved = resolveWorkspace(repoRoot(), {}, home);
+  assert.equal(resolved, fs.realpathSync(path.join(home, 'Stickman Productions')));
+  assert.equal(fs.existsSync(path.join(home, 'Stickman Productions', 'episodes')), true);
+  fs.rmSync(home, { recursive: true, force: true });
 });
 
 test('resolveWorkspace rejects a relative env override', () => {

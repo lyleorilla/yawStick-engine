@@ -3,6 +3,8 @@ import path from 'node:path';
 
 export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'shoes', 'accessory'] as const;
 
+export const EMPTY_WEARABLE_ID = 'empty';
+
 export type Refs = {
   assets: string[];
   wearables: string[];
@@ -23,7 +25,8 @@ function collectWearableIds(character: unknown, out: Set<string>): void {
   for (const slot of SLOTS) {
     const w = rec[slot];
     if (typeof w === 'object' && w !== null && typeof (w as Record<string, unknown>).id === 'string') {
-      out.add((w as Record<string, unknown>).id as string);
+      const id = (w as Record<string, unknown>).id as string;
+      if (id !== EMPTY_WEARABLE_ID) out.add(id);
     }
   }
 }

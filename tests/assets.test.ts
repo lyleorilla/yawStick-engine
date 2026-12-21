@@ -29,7 +29,7 @@ function makeFixture(): Fixture {
   for (const id of ['house_small', 'tree_lowpoly']) {
     fs.writeFileSync(path.join(root, 'library', 'assets', `${id}.json`), JSON.stringify({ id }));
   }
-  for (const id of ['boy_hair', 'girl_hair', 'tshirt', 'jacket', 'empty']) {
+  for (const id of ['boy_hair', 'girl_hair', 'tshirt', 'jacket']) {
     fs.writeFileSync(path.join(root, 'library', 'wearables', `${id}.json`), JSON.stringify({ id }));
   }
   const ws = tmp();
@@ -80,11 +80,11 @@ function makeFixture(): Fixture {
   return { root, ws, ep };
 }
 
-test('collectReferencedIds gathers shot assets and character wearables', () => {
+test('collectReferencedIds gathers shot assets and character wearables, skipping the virtual empty id', () => {
   const fx = makeFixture();
   const refs = collectReferencedIds(fx.ep);
   assert.deepEqual(refs.assets, ['house_small', 'tree_lowpoly']);
-  assert.deepEqual(refs.wearables, ['boy_hair', 'empty', 'girl_hair', 'jacket', 'tshirt']);
+  assert.deepEqual(refs.wearables, ['boy_hair', 'girl_hair', 'jacket', 'tshirt']);
   fs.rmSync(fx.root, { recursive: true, force: true });
   fs.rmSync(fx.ws, { recursive: true, force: true });
 });
@@ -95,14 +95,13 @@ test('pullAssets copies exactly the referenced ids and records matching hashes a
   const files = fs.readdirSync(path.join(fx.ep, 'assets')).sort();
   assert.deepEqual(files, [
     'boy_hair.json',
-    'empty.json',
     'girl_hair.json',
     'house_small.json',
     'jacket.json',
     'tree_lowpoly.json',
     'tshirt.json',
   ]);
-  assert.equal(lock.entries.length, 7);
+  assert.equal(lock.entries.length, 6);
   for (const entry of lock.entries) {
     assert.equal(entry.libraryVersion, '3.2.1');
     const episodeFile = path.join(fx.ep, 'assets', `${entry.id}.json`);
@@ -126,12 +125,37 @@ test('pruneAssets removes only lock-tracked copies that are no longer referenced
   const { removed } = pruneAssets({ repoRoot: fx.root, episodeDir: fx.ep });
   assert.deepEqual(removed, ['girl_hair', 'jacket']);
   const files = fs.readdirSync(path.join(fx.ep, 'assets')).sort();
-  assert.deepEqual(files, ['boy_hair.json', 'empty.json', 'house_small.json', 'third_party_prop.json', 'tree_lowpoly.json', 'tshirt.json']);
+  assert.deepEqual(files, ['boy_hair.json', 'house_small.json', 'third_party_prop.json', 'tree_lowpoly.json', 'tshirt.json']);
   const lock = JSON.parse(fs.readFileSync(path.join(fx.ep, 'assets.lock.json'), 'utf8'));
   assert.deepEqual(
     lock.entries.map((e: { id: string }) => e.id).sort(),
-    ['boy_hair', 'empty', 'house_small', 'tree_lowpoly', 'tshirt'],
+    ['boy_hair', 'house_small', 'tree_lowpoly', 'tshirt'],
   );
+  fs.rmSync(fx.root, { recursive: true, force: true });
+  fs.rmSync(fx.ws, { recursive: true, force: true });
+});
+
+test('pullAssets treats an existing untracked episode file as satisfied', () => {
+  const fx = makeFixture();
+  fs.writeFileSync(
+    path.join(fx.ep, 'characters', 'local.json'),
+    JSON.stringify({ id: 'local', accessory: { id: 'custom_cape' } }),
+  );
+  const localFile = path.join(fx.ep, 'assets', 'custom_cape.json');
+  fs.mkdirSync(path.join(fx.ep, 'assets'), { recursive: true });
+  fs.writeFileSync(localFile, JSON.stringify({ id: 'custom_cape', note: 'episode-local, not from the library' }));
+  const lock = pullAssets({ repoRoot: fx.root, episodeDir: fx.ep });
+  assert.equal(lock.entries.some((e) => e.id === 'custom_cape'), false);
+  assert.equal(fs.readFileSync(localFile, 'utf8').includes('episode-local'), true);
+  fs.rmSync(fx.root, { recursive: true, force: true });
+  fs.rmSync(fx.ws, { recursive: true, force: true });
+});
+
+test('pullAssets still fails when a lock-tracked id has no library file', () => {
+  const fx = makeFixture();
+  pullAssets({ repoRoot: fx.root, episodeDir: fx.ep });
+  fs.rmSync(path.join(fx.root, 'library', 'wearables', 'tshirt.json'));
+  assert.throws(() => pullAssets({ repoRoot: fx.root, episodeDir: fx.ep }), /missing library files: wearables\/tshirt/);
   fs.rmSync(fx.root, { recursive: true, force: true });
   fs.rmSync(fx.ws, { recursive: true, force: true });
 });
