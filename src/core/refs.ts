@@ -22,11 +22,17 @@ function readJson(file: string): unknown {
 function collectWearableIds(character: unknown, out: Set<string>): void {
   if (typeof character !== 'object' || character === null) return;
   const rec = character as Record<string, unknown>;
+  const add = (value: unknown): void => {
+    if (typeof value === 'string' && value !== EMPTY_WEARABLE_ID) out.add(value);
+  };
+  const outfit = rec.outfit;
+  if (typeof outfit === 'object' && outfit !== null) {
+    for (const slot of SLOTS) add((outfit as Record<string, unknown>)[slot]);
+  }
   for (const slot of SLOTS) {
     const w = rec[slot];
     if (typeof w === 'object' && w !== null && typeof (w as Record<string, unknown>).id === 'string') {
-      const id = (w as Record<string, unknown>).id as string;
-      if (id !== EMPTY_WEARABLE_ID) out.add(id);
+      add((w as Record<string, unknown>).id);
     }
   }
 }

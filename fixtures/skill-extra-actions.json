@@ -1,0 +1,26 @@
+{
+  "id": "004",
+  "duration_s": 5.0,
+  "narration": "Joey looks up, points at the street lamp, walks over and turns to Mia.",
+  "light": "golden",
+  "place": [
+    { "id": "ground", "asset": "ground", "pos": [0, 0, 0] },
+    { "id": "lamp", "asset": "lamp_post", "pos": [1.5, 0, -4] }
+  ],
+  "actors": [
+    { "id": "joey", "character": "joey", "pos": [-1, 0, 0] },
+    { "id": "mia", "character": "mia", "pos": [1, 0, -1], "face": "happy" }
+  ],
+  "actions": [
+    { "t": 0.0, "actor": "joey", "do": "look", "dur": 0.8, "at": [1.5, 1.2, -4] },
+    { "t": 0.8, "actor": "joey", "do": "point", "dur": 1.2, "at": "mia" },
+    { "t": 2.0, "actor": "joey", "do": "walk", "dur": 1.5, "to": [0.5, 0, -2] },
+    { "t": 3.5, "actor": "joey", "do": "turn", "dur": 0.7, "face_toward": "mia" },
+    { "t": 4.2, "actor": "mia", "do": "emote", "dur": 0.8, "face": "shock" }
+  ],
+  "camera": [
+    { "t": 0.0, "pos": [0, 1.6, 5], "look": [0, 1, -2], "fov": 40 },
+    { "t": 5.0, "pos": [0.4, 1.7, 4.6], "look": [0, 1, -2], "fov": 40, "ease": "inOut" }
+  ],
+  "proposals": []
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Stickman shot",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "duration_s": { "type": "number", "minimum": 2, "maximum": 10 },
+    "narration": { "type": "string" },
+    "light": { "enum": ["day", "golden", "night"] },
+    "place": { "type": "array", "maxItems": 12, "items": { "$ref": "#/definitions/placeItem" } },
+    "actors": { "type": "array", "maxItems": 6, "items": { "$ref": "#/definitions/actorItem" } },
+    "actions": { "type": "array", "maxItems": 40, "items": { "$ref": "#/definitions/actionItem" } },
+    "camera": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/cameraItem" } },
+    "proposals": { "type": "array" }
+  },
+  "required": ["id", "duration_s", "narration", "light", "place", "actors", "actions", "camera", "proposals"],
+  "additionalProperties": false,
+  "definitions": {
+    "point3": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+    "target": { "oneOf": [{ "$ref": "#/definitions/point3" }, { "type": "string" }] },
+    "faceEnum": { "enum": ["happy", "sad", "angry", "shock", "neutral"] },
+    "placeItem": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "asset": { "type": "string" },
+        "pos": { "$ref": "#/definitions/point3" },
+        "rot_y": { "type": "number" },
+        "scale": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "required": ["id", "asset", "pos"],
+      "additionalProperties": false
+    },
+    "actorItem": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "character": { "type": "string" },
+        "pos": { "$ref": "#/definitions/point3" },
+        "face": { "$ref": "#/definitions/faceEnum" }
+      },
+      "required": ["id", "character", "pos"],
+      "additionalProperties": false
+    },
+    "actionItem": {
+      "type": "object",
+      "properties": {
+        "t": { "type": "number", "minimum": 0 },
+        "actor": { "type": "string" },
+        "do": { "enum": ["idle", "walk", "run", "turn", "look", "wave", "point", "talk", "sit", "stand", "jump", "fall", "cheer", "shrug", "emote"] },
+        "dur": { "type": "number", "exclusiveMinimum": 0 },
+        "to": { "$ref": "#/definitions/point3" },
+        "at": { "$ref": "#/definitions/target" },
+        "face_toward": { "$ref": "#/definitions/target" },
+        "line": { "type": "string" },
+        "face": { "$ref": "#/definitions/faceEnum" }
+      },
+      "required": ["t", "actor", "do", "dur"],
+      "additionalProperties": false
+    },
+    "cameraItem": {
+      "type": "object",
+      "properties": {
+        "t": { "type": "number", "minimum": 0 },
+        "pos": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": [{ "type": "number" }, { "type": "number", "minimum": 0.3 }, { "type": "number" }]
+        },
+        "look": { "$ref": "#/definitions/point3" },
+        "fov": { "type": "number", "minimum": 1, "maximum": 120 },
+        "ease": { "enum": ["linear", "in", "out", "inOut"] }
+      },
+      "required": ["t", "pos", "look", "fov"],
+      "additionalProperties": false
+    }
+  }
+}
