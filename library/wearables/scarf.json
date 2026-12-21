@@ -1,0 +1,9 @@
+{
+  "id": "scarf",
+  "slot": "accessory",
+  "anchor": "torso",
+  "hides": [],
+  "parts": [
+    { "kind": "cylinder", "size": [0.17, 0.07, 0.17], "pos": [0, 0.51, 0], "rot": [0, 0, 0], "color": "secondary" }
+  ]
+}

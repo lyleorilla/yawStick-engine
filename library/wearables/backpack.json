@@ -1,0 +1,10 @@
+{
+  "id": "backpack",
+  "slot": "accessory",
+  "anchor": "torso",
+  "hides": [],
+  "parts": [
+    { "kind": "box", "size": [0.26, 0.32, 0.14], "pos": [0, 0.22, -0.18], "rot": [0, 0, 0], "color": "primary" },
+    { "kind": "box", "size": [0.26, 0.1, 0.02], "pos": [0, 0.34, -0.26], "rot": [0, 0, 0], "color": "secondary" }
+  ]
+}

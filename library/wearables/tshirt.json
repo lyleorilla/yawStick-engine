@@ -1,0 +1,9 @@
+{
+  "id": "tshirt",
+  "slot": "top",
+  "anchor": "torso",
+  "hides": [],
+  "parts": [
+    { "kind": "box", "size": [0.34, 0.46, 0.2], "pos": [0, 0.24, 0], "rot": [0, 0, 0], "color": "primary" }
+  ]
+}

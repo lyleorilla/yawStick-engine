@@ -1,0 +1,11 @@
+{
+  "id": "girl_hair",
+  "slot": "hair",
+  "anchor": "head",
+  "hides": [],
+  "parts": [
+    { "kind": "icosahedron", "size": [0.3, 0.18, 0.3], "pos": [0, 0.19, 0], "rot": [0, 0, 0], "color": "primary" },
+    { "kind": "cylinder", "size": [0.06, 0.16, 0.06], "pos": [0.14, 0.08, -0.03], "rot": [0, 0, 0], "color": "primary" },
+    { "kind": "cylinder", "size": [0.06, 0.16, 0.06], "pos": [-0.14, 0.08, -0.03], "rot": [0, 0, 0], "color": "primary" }
+  ]
+}

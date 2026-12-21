@@ -1,0 +1,10 @@
+{
+  "id": "dress",
+  "slot": "top",
+  "anchor": "torso",
+  "hides": ["bottom"],
+  "parts": [
+    { "kind": "cone", "size": [0.4, 0.6, 0.4], "pos": [0, 0.08, 0], "rot": [0, 0, 0], "color": "primary" },
+    { "kind": "box", "size": [0.32, 0.2, 0.18], "pos": [0, 0.38, 0], "rot": [0, 0, 0], "color": "primary" }
+  ]
+}

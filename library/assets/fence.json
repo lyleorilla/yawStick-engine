@@ -1,0 +1,12 @@
+{
+  "id": "fence",
+  "bbox": [2.0, 1.1, 0.12],
+  "walkable": false,
+  "parts": [
+    { "kind": "box", "size": [2.0, 0.08, 0.06], "pos": [0, 0.55, 0], "rot": [0, 0, 0], "color": "primary" },
+    { "kind": "box", "size": [2.0, 0.08, 0.06], "pos": [0, 0.95, 0], "rot": [0, 0, 0], "color": "primary" },
+    { "kind": "box", "size": [0.1, 1.1, 0.1], "pos": [-0.95, 0.55, 0], "rot": [0, 0, 0], "color": "secondary" },
+    { "kind": "box", "size": [0.1, 1.1, 0.1], "pos": [0, 0.55, 0], "rot": [0, 0, 0], "color": "secondary" },
+    { "kind": "box", "size": [0.1, 1.1, 0.1], "pos": [0.95, 0.55, 0], "rot": [0, 0, 0], "color": "secondary" }
+  ]
+}
