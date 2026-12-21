@@ -1,4 +1,4 @@
-import { talkMismatch, validateShot } from './shot.js';
+import { talkMismatch } from './mouth.js';
 import {
   actorBoxAt,
   boxesIntersect,
@@ -11,13 +11,13 @@ import {
   type FrameState,
   type Shot,
 } from './render.js';
+import type { AssetDef } from './catalog.js';
 import { RIG_JOINTS } from './rig.js';
 import type { Vec3 } from './rig.js';
 
 export type ReportContext = {
-  root?: string;
-  cast?: string[];
-  assets?: string[];
+  assets: Record<string, AssetDef>;
+  schema_errors?: string[];
   castSeeds?: Record<string, number>;
 };
 
@@ -44,12 +44,10 @@ export function sampleTimes(shot: Shot): number[] {
   return [...set].sort((x, y) => x - y);
 }
 
-export function shotReport(shot: Shot, ctx: ReportContext = {}): ShotReport {
-  const root = ctx.root;
-  const validation = validateShot(shot, { cast: ctx.cast, assets: ctx.assets });
+export function shotReport(shot: Shot, ctx: ReportContext): ShotReport {
   const times = sampleTimes(shot);
   const frames = new Map<number, FrameState>();
-  for (const t of times) frames.set(t, renderFrame(shot, t, { root, castSeeds: ctx.castSeeds }));
+  for (const t of times) frames.set(t, renderFrame(shot, t, { assets: ctx.assets, castSeeds: ctx.castSeeds }));
 
   const threeTimes = [0, shot.duration_s / 2, shot.duration_s];
   const actors_in_frame: Record<string, { start: number; middle: number; end: number }> = {};
@@ -144,7 +142,7 @@ export function shotReport(shot: Shot, ctx: ReportContext = {}): ShotReport {
   }
 
   return {
-    schema_errors: validation.errors,
+    schema_errors: ctx.schema_errors ?? [],
     talk_mismatch: talkMismatch(shot as unknown as Record<string, unknown>),
     actors_in_frame,
     camera_inside_asset,

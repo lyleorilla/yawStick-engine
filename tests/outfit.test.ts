@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveOutfit, loadCharacter, resolveSlotColors, DEFAULT_OUTFITS, type CharacterDef } from '../src/core/outfit.js';
+import { resolveSlotColors, DEFAULT_OUTFITS, type CharacterDef } from '../src/core/outfit.js';
+import { loadCharacter, resolveOutfitOnDisk } from '../src/core/outfit-load.js';
 import { loadWearable } from '../src/core/catalog.js';
 import { resolveCharacterColors } from '../src/core/style.js';
 import { repoRoot } from '../src/core/workspace.js';
@@ -33,38 +34,38 @@ function character(partial: Partial<CharacterDef>): CharacterDef {
 }
 
 test('a hat over long hair keeps the back parts and hides only the crown', () => {
-  const long = resolveOutfit(root, character({ outfit: { hair: 'long_hair', hat: 'hat', top: 'tshirt', bottom: 'skirt', shoes: 'sneakers', accessory: 'empty' } }));
+  const long = resolveOutfitOnDisk(root, character({ outfit: { hair: 'long_hair', hat: 'hat', top: 'tshirt', bottom: 'skirt', shoes: 'sneakers', accessory: 'empty' } }));
   const longBack = long.parts.filter((p) => p.wearableId === 'long_hair');
   assert.equal(longBack.length, 1, 'the back box must survive');
   assert.equal(longBack[0].pos[2] < 0, true, 'surviving part must be the back one');
-  const girl = resolveOutfit(root, character({ outfit: { hair: 'girl_hair', hat: 'hat', top: 'tshirt', bottom: 'skirt', shoes: 'sneakers', accessory: 'empty' } }));
+  const girl = resolveOutfitOnDisk(root, character({ outfit: { hair: 'girl_hair', hat: 'hat', top: 'tshirt', bottom: 'skirt', shoes: 'sneakers', accessory: 'empty' } }));
   const girlBack = girl.parts.filter((p) => p.wearableId === 'girl_hair');
   assert.equal(girlBack.length, 2, 'both back twin cylinders must survive');
   assert.deepEqual(long.hidden, []);
 });
 
 test('a hat over mohawk hides it fully', () => {
-  const resolved = resolveOutfit(root, character({ outfit: { hair: 'mohawk', hat: 'hat', top: 'tshirt', bottom: 'skirt', shoes: 'sneakers', accessory: 'empty' } }));
+  const resolved = resolveOutfitOnDisk(root, character({ outfit: { hair: 'mohawk', hat: 'hat', top: 'tshirt', bottom: 'skirt', shoes: 'sneakers', accessory: 'empty' } }));
   assert.equal(resolved.parts.some((p) => p.wearableId === 'mohawk'), false);
   assert.deepEqual(resolved.hidden, ['mohawk']);
 });
 
 test('a dress hides the bottom slot', () => {
-  const resolved = resolveOutfit(root, character({ outfit: { hair: 'girl_hair', hat: 'empty', top: 'dress', bottom: 'skirt', shoes: 'sneakers', accessory: 'empty' } }));
+  const resolved = resolveOutfitOnDisk(root, character({ outfit: { hair: 'girl_hair', hat: 'empty', top: 'dress', bottom: 'skirt', shoes: 'sneakers', accessory: 'empty' } }));
   assert.equal(resolved.parts.some((p) => p.slot === 'bottom'), false);
   assert.deepEqual(resolved.hidden, ['skirt']);
   assert.ok(resolved.parts.some((p) => p.wearableId === 'dress'));
 });
 
 test('resolved colors come from the character palette and unknown names fail clearly', () => {
-  const resolved = resolveOutfit(root, character({ colors: { skin: '#e8b98a', primary: 'red', secondary: 'white' } }));
+  const resolved = resolveOutfitOnDisk(root, character({ colors: { skin: '#e8b98a', primary: 'red', secondary: 'white' } }));
   const top = resolved.parts.find((p) => p.wearableId === 'tshirt')!;
   assert.equal(top.color, '#c93b3b');
-  assert.throws(() => resolveOutfit(root, character({ colors: { skin: 'sparkle', primary: 'red', secondary: 'white' } })), /unknown colour "sparkle"/);
+  assert.throws(() => resolveOutfitOnDisk(root, character({ colors: { skin: 'sparkle', primary: 'red', secondary: 'white' } })), /unknown colour "sparkle"/);
 });
 
 test('outfit parts carry per-part anchors and mirror to the right twin implicitly', () => {
-  const resolved = resolveOutfit(root, character({ outfit: { hair: 'girl_hair', hat: 'empty', top: 'tshirt', bottom: 'pants', shoes: 'sneakers', accessory: 'empty' } }));
+  const resolved = resolveOutfitOnDisk(root, character({ outfit: { hair: 'girl_hair', hat: 'empty', top: 'tshirt', bottom: 'pants', shoes: 'sneakers', accessory: 'empty' } }));
   const pants = resolved.parts.filter((p) => p.wearableId === 'pants');
   const anchors = new Set(pants.map((p) => p.anchor));
   assert.deepEqual([...anchors].sort(), ['lower_leg_l', 'upper_leg_l']);
@@ -77,7 +78,7 @@ test('defaults fill unset slots per base kind', () => {
 });
 
 test('slot colours override primary per slot; red top and blue bottom resolve differently', () => {
-  const resolved = resolveOutfit(root, character({
+  const resolved = resolveOutfitOnDisk(root, character({
     slotColors: { top: 'red', bottom: 'blue' },
     outfit: { hair: 'girl_hair', hat: 'empty', top: 'tshirt', bottom: 'pants', shoes: 'sneakers', accessory: 'empty' },
   }));

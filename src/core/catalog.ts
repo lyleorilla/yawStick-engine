@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { EMPTY_WEARABLE_ID, SLOTS } from './refs.js';
+import { EMPTY_WEARABLE_ID, SLOTS } from './slots.js';
 import { mirrorJoint, RIG_JOINTS, type RigJoint, type Vec3 } from './rig.js';
 
 export type PartKind = 'box' | 'cylinder' | 'cone' | 'icosahedron';

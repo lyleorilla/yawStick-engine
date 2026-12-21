@@ -1,4 +1,4 @@
-import { renderFrame, type Shot } from './render.js';
+import { renderFrame, type FrameContext, type Shot } from './render.js';
 import type { Vec3 } from './rig.js';
 
 export type EndState = {
@@ -16,7 +16,7 @@ export type EndState = {
   }>;
 };
 
-export function computeEndState(shot: Shot, ctx: { root?: string; castSeeds?: Record<string, number> } = {}): EndState {
+export function computeEndState(shot: Shot, ctx: FrameContext): EndState {
   const frame = renderFrame(shot, shot.duration_s, ctx);
   return {
     shot: shot.id,

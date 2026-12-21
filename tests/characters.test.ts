@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { validateCharacter } from '../src/core/shot.js';
-import { loadCharacter } from '../src/core/outfit.js';
+import { loadCharacter } from '../src/core/outfit-load.js';
 import { collectReferencedIds } from '../src/core/refs.js';
 import { repoRoot } from '../src/core/workspace.js';
 

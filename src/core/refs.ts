@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { EMPTY_WEARABLE_ID } from './slots.js';
+import { SLOTS } from './slots.js';
 
-export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'shoes', 'accessory'] as const;
-
-export const EMPTY_WEARABLE_ID = 'empty';
+export { EMPTY_WEARABLE_ID, SLOTS } from './slots.js';
 
 export type Refs = {
   assets: string[];

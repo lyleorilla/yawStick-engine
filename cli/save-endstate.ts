@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { computeEndState } from '../src/core/endstate.js';
-import { loadCharacter } from '../src/core/outfit.js';
+import { shotAssetDefs } from '../src/core/loader.js';
+import { loadCharacter } from '../src/core/outfit-load.js';
 import type { Shot } from '../src/core/render.js';
 import { repoRoot, resolveEpisodeDir, resolveWorkspace } from '../src/core/workspace.js';
 
@@ -23,7 +24,7 @@ function main(): void {
     const def = loadCharacter(root, ep, f.replace(/\.json$/, ''));
     castSeeds[def.id] = def.seed;
   }
-  const endState = computeEndState(shot, { root, castSeeds });
+  const endState = computeEndState(shot, { assets: shotAssetDefs(root, shot), castSeeds });
   const out = path.join(ep, 'state.json');
   writeFileSync(out, `${JSON.stringify(endState, null, 2)}\n`);
   console.log(`wrote ${out}`);

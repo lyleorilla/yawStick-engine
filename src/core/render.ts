@@ -1,10 +1,9 @@
-import { loadAsset } from './catalog.js';
 import { DEFAULT_BLEND_SECONDS, applyEase, blendPose, evalKeyframes, forwardKinematics, lerpWrap, neutralPose, wrapDeg, type Pose } from './pose.js';
 import { buildClip, walkTurnSeconds, type ClipParams } from './clips.js';
 import { applyIdleLayer, blink, faceState, type EmoteFace } from './life.js';
 import { talkOpenness, talkTiming } from './mouth.js';
+import type { AssetDef } from './catalog.js';
 import type { RigJoint, Vec3 } from './rig.js';
-import { repoRoot } from './workspace.js';
 
 export type Box = { min: Vec3; max: Vec3 };
 
@@ -36,7 +35,7 @@ export type Shot = {
 };
 
 export type FrameContext = {
-  root?: string;
+  assets: Record<string, AssetDef>;
   castSeeds?: Record<string, number>;
 };
 
@@ -99,9 +98,10 @@ export function yawToward(from: Vec3, to: Vec3): number {
   return aimYawAbs(from, to);
 }
 
-export function assetBoxes(shot: Shot, root: string): FrameState['assets'] {
+export function assetBoxes(shot: Shot, defs: Record<string, AssetDef>): FrameState['assets'] {
   return shot.place.map((p) => {
-    const def = loadAsset(root, p.asset);
+    const def = defs[p.asset];
+    if (!def) throw new Error(`asset definition missing for "${p.asset}" — pass it in FrameContext.assets`);
     const scale = p.scale ?? 1;
     const rotY = ((p.rot_y ?? 0) * Math.PI) / 180;
     const [w, h, d] = [def.bbox[0] * scale, def.bbox[1] * scale, def.bbox[2] * scale];
@@ -206,10 +206,9 @@ function poseForSequence(seq: SequencedAction, t: number): Pose {
   return evalKeyframes(seq.clip, localT);
 }
 
-export function renderFrame(shot: Shot, t: number, ctx: FrameContext = {}): FrameState {
-  const root = ctx.root ?? repoRoot();
+export function renderFrame(shot: Shot, t: number, ctx: FrameContext): FrameState {
   const tc = Math.min(Math.max(t, 0), shot.duration_s);
-  const assets = assetBoxes(shot, root);
+  const assets = assetBoxes(shot, ctx.assets);
   const actorIds = new Set(shot.actors.map((a) => a.id));
 
   const motionPass = new Map<string, { pos: Vec3; yaw: number; seqs: SequencedAction[] }>();

@@ -150,22 +150,4 @@ function semanticShotErrors(shot: AnyRec, ctx: ShotContext): string[] {
   return errors;
 }
 
-export function talkMismatch(shot: AnyRec): string[] {
-  const out: string[] = [];
-  const actions = (Array.isArray(shot.actions) ? shot.actions : []) as AnyRec[];
-  for (const [i, a] of actions.entries()) {
-    if (a['do'] !== 'talk') continue;
-    const line = a.line;
-    if (typeof line !== 'string') continue;
-    const words = line.trim().split(/\s+/).filter((w) => w.length > 0).length;
-    if (words === 0) continue;
-    const dur = a.dur;
-    if (typeof dur !== 'number') continue;
-    const lo = words * 0.25;
-    const hi = Math.max(words * 0.5, 1.5);
-    if (dur < lo || dur > hi) {
-      out.push(`actions/${i}: talk dur ${dur}s is far from the line length (${words} word${words === 1 ? '' : 's'}: expected ${lo}s to ${hi}s)`);
-    }
-  }
-  return out;
-}
+export { talkMismatch } from './mouth.js';
