@@ -1,0 +1,8 @@
+{
+  "id": "mia",
+  "name": "Mia",
+  "base": "female",
+  "seed": 7,
+  "colors": { "skin": "tan", "primary": "purple", "secondary": "white", "hair": "#1a1a1a" },
+  "outfit": { "hair": "long_hair", "hat": "cap", "top": "dress", "bottom": "empty", "shoes": "boots", "accessory": "glasses" }
+}

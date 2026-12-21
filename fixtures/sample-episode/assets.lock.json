@@ -1,0 +1,100 @@
+{
+  "entries": [
+    {
+      "kind": "asset",
+      "id": "bench",
+      "sha256": "d3de73fb984938b694a3cee475108391c6aed206f60830d8a4b8ccfc1a9ab0e5",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "asset",
+      "id": "fence",
+      "sha256": "17898b9b86d4ae8480160fdc4f44365333ef3b9385e443cc9522c62a1e98ecf5",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "asset",
+      "id": "ground",
+      "sha256": "2884fbc06b3eb1bd258fc6565364b0f2724c1041b6662447afe5fe6e84e388ed",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "asset",
+      "id": "house_small",
+      "sha256": "8a4c202237687d5d1fba73363ab9d278f92e1ea31aa5fc55802c20a252440ea0",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "asset",
+      "id": "lamp_post",
+      "sha256": "11e90abcbc4a401d53024478db93ff5675a21c7efe88bb9e8eba9adb969e6b41",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "asset",
+      "id": "road_straight",
+      "sha256": "cf6d16d4ed192299bc882a92847dc2663616c8ecb059788af489dc088c1f233a",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "asset",
+      "id": "tree_lowpoly",
+      "sha256": "801e1e823c4049eced135b32fc1aa9a524ffb9aa6ec22d11bce6fba5313b7fb4",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "wearable",
+      "id": "boots",
+      "sha256": "78ed73a0820272c07f3c38e668c35a66d86048761c0791c50d42ffe0028cdf70",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "wearable",
+      "id": "boy_hair",
+      "sha256": "d2ef3e71d1cc8a198bc13d53e10f92557efa5a6f5ab9f493ed76168f90b79325",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "wearable",
+      "id": "cap",
+      "sha256": "c5c6137b3091809db62e11e36e450b4155870197e594ce194e5ed37766e39a48",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "wearable",
+      "id": "dress",
+      "sha256": "73c3b5ea2e083dc174ea82e0ccebba811fe51b01d3572b7dadec4fd17ab2f3c3",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "wearable",
+      "id": "glasses",
+      "sha256": "ca7fff6fa62e5523cca4becfe7228f42376234013a3297d8ea13a8b8962b7774",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "wearable",
+      "id": "long_hair",
+      "sha256": "27cd0e18ac4a4e3aaf9637a246314a95d0ad2e65e2baab46cd55466c3dcf0705",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "wearable",
+      "id": "pants",
+      "sha256": "06a4e2dd68e127f09bfefcfca651d40ace0106329f573cd6608376f6be11884f",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "wearable",
+      "id": "sneakers",
+      "sha256": "2a2f2e32c87e2f13cfd4a7b6d2acbfecd81fa3985e4f1a32e009a397edceaff4",
+      "libraryVersion": "0.1.0"
+    },
+    {
+      "kind": "wearable",
+      "id": "tshirt",
+      "sha256": "8d2e3101a44790e886a3a5c8f492b5f144d5aea89df9bad1e478ec4b8e9082a5",
+      "libraryVersion": "0.1.0"
+    }
+  ]
+}

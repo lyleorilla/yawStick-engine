@@ -1,0 +1,8 @@
+{
+  "id": "road_straight",
+  "bbox": [2.5, 0.15, 12],
+  "walkable": true,
+  "parts": [
+    { "kind": "box", "size": [2.5, 0.15, 12], "pos": [0, 0.075, 0], "rot": [0, 0, 0], "color": "primary" }
+  ]
+}

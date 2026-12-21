@@ -1,0 +1,8 @@
+{
+  "id": "joey",
+  "name": "Joey",
+  "base": "male",
+  "seed": 3,
+  "colors": { "skin": "skin", "primary": "#e0603a", "secondary": "#ffffff" },
+  "outfit": { "hair": "boy_hair", "hat": "empty", "top": "tshirt", "bottom": "pants", "shoes": "sneakers", "accessory": "empty" }
+}

@@ -23,7 +23,7 @@ You write **JSON only**. You never write three.js, HTML or JavaScript.
 ## World
 - Units are metres. +x right, +y up, ground at y = 0, a stickman is 1.7 tall.
 - The default camera looks toward -z from positive z.
-- A frame is 9:16 vertical. Keep important things within x = -2.5 to 2.5 at 6 m from the camera.
+- fov is the vertical field of view in degrees and the frame is 9:16. At distance d the frame is 2*d*tan(fov/2) tall and 9/16 of that wide, centred on where the camera looks (fov 40 at 6 m: about 4.4 m tall, 2.5 m wide).
 
 ## Shot schema
 ```
@@ -87,7 +87,7 @@ Only the plan request defines characters. In a shot request, use the ids already
 ## Reading the shot report
 After each draft the app gives you a `shot_report` made of numbers. It is how you check your own work without seeing it.
 - `schema_errors`: must be empty.
-- `actors_in_frame`: per actor, the fraction of the actor inside the frame at mid-shot. Aim for 0.8 or more for the actor in focus.
+- `actors_in_frame`: per actor, the fraction of the actor inside the frame at the start, the middle and the end of the shot. Aim for 0.8 or more at all three for the actor in focus.
 - `camera_inside_asset`: must be false.
 - `overlaps`: pairs of actors or assets whose boxes intersect. Fix them unless they should touch.
 - `ends_after_duration`: must be false.

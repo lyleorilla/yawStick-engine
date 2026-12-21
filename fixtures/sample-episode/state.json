@@ -1,0 +1,26 @@
+{
+  "shot": "000",
+  "light": "day",
+  "actors": [
+    {
+      "id": "joey",
+      "character": "joey",
+      "pos": [-1, 0, 0],
+      "yaw": 0,
+      "face": "neutral",
+      "seated": false,
+      "fallen": false,
+      "joints": {}
+    },
+    {
+      "id": "mia",
+      "character": "mia",
+      "pos": [1, 0, -0.5],
+      "yaw": 0,
+      "face": "happy",
+      "seated": false,
+      "fallen": false,
+      "joints": {}
+    }
+  ]
+}

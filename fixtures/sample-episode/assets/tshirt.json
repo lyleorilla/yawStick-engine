@@ -1,0 +1,10 @@
+{
+  "id": "tshirt",
+  "slot": "top",
+  "anchor": "torso",
+  "hides": [],
+  "parts": [
+    { "kind": "box", "size": [0.34, 0.46, 0.2], "pos": [0, 0.24, 0], "rot": [0, 0, 0], "color": "primary" },
+    { "kind": "cylinder", "size": [0.09, 0.4, 0.09], "pos": [0, -0.06, 0], "rot": [0, 0, 0], "color": "primary", "fit": "bone", "anchor": "upper_arm_l" }
+  ]
+}

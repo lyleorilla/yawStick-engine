@@ -54,7 +54,7 @@ function lerpVec3(a: Vec3, b: Vec3, w: number): Vec3 {
   return [lerp(a[0], b[0], w), lerp(a[1], b[1], w), lerp(a[2], b[2], w)];
 }
 
-function applyEase(w: number, ease: Keyframe['ease']): number {
+export function applyEase(w: number, ease: Keyframe['ease']): number {
   if (!ease || ease === 'linear') return w;
   if (ease === 'in') return w * w;
   if (ease === 'out') return 1 - (1 - w) * (1 - w);

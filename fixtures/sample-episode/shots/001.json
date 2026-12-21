@@ -1,0 +1,24 @@
+{
+  "id": "001",
+  "duration_s": 2.5,
+  "narration": "Joey walks over to Mia and greets her while she waves.",
+  "light": "day",
+  "place": [
+    { "id": "ground", "asset": "ground", "pos": [0, 0, 0] },
+    { "id": "road", "asset": "road_straight", "pos": [0, 0, -2] }
+  ],
+  "actors": [
+    { "id": "joey", "character": "joey", "pos": [-1, 0, 0] },
+    { "id": "mia", "character": "mia", "pos": [1, 0, -0.5], "face": "happy" }
+  ],
+  "actions": [
+    { "t": 0.0, "actor": "joey", "do": "walk", "dur": 1.4, "to": [0.2, 0, -0.6] },
+    { "t": 0.2, "actor": "joey", "do": "talk", "dur": 1.6, "line": "Hello there my friend" },
+    { "t": 1.2, "actor": "mia", "do": "wave", "dur": 1.0 }
+  ],
+  "camera": [
+    { "t": 0.0, "pos": [0, 1.6, 5], "look": [0, 1, -0.5], "fov": 40 },
+    { "t": 2.5, "pos": [0, 1.6, 4.6], "look": [0, 1, -0.5], "fov": 40, "ease": "inOut" }
+  ],
+  "proposals": []
+}

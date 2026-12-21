@@ -89,28 +89,84 @@ function cycleFrames(dur: number, cycles: number, cycle: number, limb: (ph: numb
   return frames;
 }
 
+const LEG_A = 0.4;
+const LEG_B = 0.35;
+const DEG = Math.PI / 180;
+
+export function walkTurnSeconds(dur: number): number {
+  return Math.min(0.15, dur / 2);
+}
+
+function legReach(kDeg: number): number {
+  const k = kDeg * DEG;
+  return Math.sqrt(LEG_A * LEG_A + LEG_B * LEG_B + 2 * LEG_A * LEG_B * Math.cos(k));
+}
+
+function legTurn(kDeg: number): number {
+  const k = kDeg * DEG;
+  return Math.atan2((LEG_B - LEG_A) * Math.sin(k / 2), (LEG_A + LEG_B) * Math.cos(k / 2));
+}
+
+type LegAngles = { thigh: number; knee: number; foot: number };
+
+function stanceLockedLeg(v: number, cycle: number, sag: number, flex: number, psi: number): LegAngles {
+  const S = v * cycle / 2;
+  let xi: number;
+  let kDeg: number;
+  if (psi < 0.5) {
+    xi = S / 2 - 2 * S * psi;
+    kDeg = sag;
+  } else {
+    const u = (psi - 0.5) * 2;
+    xi = -S / 2 + S * u - (S / Math.PI) * Math.sin(2 * Math.PI * u);
+    kDeg = sag + flex * Math.sin(Math.PI * u);
+  }
+  const reach = legReach(kDeg);
+  const h = Math.sqrt(Math.max(1e-9, reach * reach - xi * xi));
+  const thigh = Math.atan2(xi, h) - kDeg * DEG / 2 - legTurn(kDeg);
+  const foot = Math.max(-40, Math.min(40, -(thigh / DEG + kDeg)));
+  return { thigh: thigh / DEG, knee: kDeg, foot };
+}
+
 function walkClip(action: 'walk' | 'run', params: ClipParams): PoseClip {
   const motion = computeWalkMotion(action, params);
   const dur = params.dur ?? motion.suggestedDur;
-  const amp = action === 'walk' ? { fwd: 30, back: 25, kneeFwd: 25, kneeBack: 35, arm: 22, armZ: 6 } : { fwd: 40, back: 40, kneeFwd: 70, kneeBack: 40, arm: 32, armZ: 8 };
+  const v = Math.hypot(params.disp?.[0] ?? 0, params.disp?.[1] ?? 0) / Math.max(dur, 1e-6);
+  const sag = action === 'walk' ? 8 : 12;
+  const flex = action === 'walk' ? 42 : 55;
+  const cap = Math.min(BASE_CYCLE[action], (3.0 * legReach(sag)) / Math.max(v, 0.3));
+  const cycles = Math.max(1, Math.ceil(dur / cap));
+  const cycle = dur / cycles;
+  const arm = action === 'walk' ? Math.min(26, 8 + 12 * v) : Math.min(48, 22 + 6 * v);
+  const armZ = action === 'walk' ? 6 : 8;
   const y0 = params.yaw0 ?? 0;
-  const limb = (ph: number): Partial<Record<RigJoint, Vec3>> => {
-    const thighL = -amp.fwd * Math.cos(2 * Math.PI * ph);
-    const thighR = amp.fwd * Math.cos(2 * Math.PI * ph);
+  const targetYaw = motion.targetYaw;
+  const turnT = walkTurnSeconds(dur);
+  const limb = (psi: number): Partial<Record<RigJoint, Vec3>> => {
+    const L = stanceLockedLeg(v, cycle, sag, flex, psi);
+    const R = stanceLockedLeg(v, cycle, sag, flex, (psi + 0.5) % 1);
     return {
-      upper_leg_l: [thighL, 0, 0],
-      upper_leg_r: [thighR, 0, 0],
-      lower_leg_l: [thighL < 0 ? amp.kneeFwd : amp.kneeBack * Math.max(0, Math.sin(2 * Math.PI * ph)), 0, 0],
-      lower_leg_r: [thighR < 0 ? amp.kneeFwd : amp.kneeBack * Math.max(0, Math.sin(2 * Math.PI * ph)), 0, 0],
-      upper_arm_l: [amp.arm * Math.cos(2 * Math.PI * ph), 0, amp.armZ],
-      upper_arm_r: [-amp.arm * Math.cos(2 * Math.PI * ph), 0, -amp.armZ],
+      upper_leg_l: [L.thigh, 0, 0],
+      upper_leg_r: [R.thigh, 0, 0],
+      lower_leg_l: [L.knee, 0, 0],
+      lower_leg_r: [R.knee, 0, 0],
+      foot_l: [L.foot, 0, 0],
+      foot_r: [R.foot, 0, 0],
+      upper_arm_l: [arm * Math.cos(2 * Math.PI * psi), 0, armZ],
+      upper_arm_r: [-arm * Math.cos(2 * Math.PI * psi), 0, -armZ],
       lower_arm_l: [10, 0, 0],
       lower_arm_r: [10, 0, 0],
     };
   };
-  const frames = cycleFrames(dur, motion.cycles, motion.cycle, limb);
+  const frames: Keyframe[] = [];
+  for (let s = 0; s < cycles * 16; s++) {
+    frames.push({ t: (s * cycle) / 16, joints: limb((s % 16) / 16) });
+  }
+  const psiEnd = (dur / cycle) % 1;
+  frames.push({ t: dur, joints: limb(psiEnd < 1e-9 ? 0 : psiEnd) });
   for (const f of frames) {
-    f.yaw = wrapDeg(y0 + (wrapDeg(motion.targetYaw - y0) * f.t) / dur);
+    const w = Math.min(1, f.t / turnT);
+    f.yaw = wrapDeg(y0 + wrapDeg(targetYaw - y0) * w);
   }
   return { action, duration: dur, frames };
 }
@@ -364,7 +420,18 @@ function idleClip(params: ClipParams): PoseClip {
   };
 }
 
+const YAW_BAKING = new Set<AllowedAction>(['walk', 'run', 'turn']);
+
 export function buildClip(action: AllowedAction, params: ClipParams = {}): PoseClip {
+  const clip = buildClipInner(action, params);
+  if (!YAW_BAKING.has(action)) {
+    const y0 = wrapDeg(params.yaw0 ?? 0);
+    for (const f of clip.frames) f.yaw = y0;
+  }
+  return clip;
+}
+
+function buildClipInner(action: AllowedAction, params: ClipParams): PoseClip {
   switch (action) {
     case 'walk':
       return walkClip('walk', params);

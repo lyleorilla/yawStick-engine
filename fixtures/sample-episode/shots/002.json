@@ -1,0 +1,25 @@
+{
+  "id": "002",
+  "duration_s": 4.5,
+  "narration": "Joey walks to the bench, sits down for a moment, and then stands up again.",
+  "light": "day",
+  "place": [
+    { "id": "ground", "asset": "ground", "pos": [0, 0, 0] },
+    { "id": "bench", "asset": "bench", "pos": [1.6, 0, -3.4] },
+    { "id": "tree", "asset": "tree_lowpoly", "pos": [-2.5, 0, -6] },
+    { "id": "house", "asset": "house_small", "pos": [-5, 0, -9] }
+  ],
+  "actors": [
+    { "id": "joey", "character": "joey", "pos": [-0.4, 0, -1] }
+  ],
+  "actions": [
+    { "t": 0.0, "actor": "joey", "do": "walk", "dur": 1.6, "to": [1.6, 0, -2.2] },
+    { "t": 1.6, "actor": "joey", "do": "sit", "dur": 1.0 },
+    { "t": 2.8, "actor": "joey", "do": "stand", "dur": 1.2 }
+  ],
+  "camera": [
+    { "t": 0.0, "pos": [0, 1.6, 4.5], "look": [-0.2, 1, -1.2], "fov": 40 },
+    { "t": 4.5, "pos": [0, 1.6, 4.14], "look": [1.2, 1, -2.2], "fov": 40, "ease": "inOut" }
+  ],
+  "proposals": []
+}

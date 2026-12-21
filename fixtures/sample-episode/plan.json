@@ -1,0 +1,25 @@
+{
+  "cast": [
+    {
+      "id": "joey",
+      "name": "Joey",
+      "base": "male",
+      "seed": 3,
+      "colors": { "skin": "skin", "primary": "#e0603a", "secondary": "#ffffff" },
+      "outfit": { "hair": "boy_hair", "hat": "empty", "top": "tshirt", "bottom": "pants", "shoes": "sneakers", "accessory": "empty" }
+    },
+    {
+      "id": "mia",
+      "name": "Mia",
+      "base": "female",
+      "seed": 7,
+      "colors": { "skin": "tan", "primary": "purple", "secondary": "white", "hair": "#1a1a1a" },
+      "outfit": { "hair": "long_hair", "hat": "cap", "top": "dress", "bottom": "empty", "shoes": "boots", "accessory": "glasses" }
+    }
+  ],
+  "shots": [
+    { "id": "001", "narration": "Joey walks over to Mia and greets her while she waves.", "summary": "Street greeting: talk during a walk." },
+    { "id": "002", "narration": "Joey walks to the bench, sits down for a moment, and then stands up again.", "summary": "Bench break: sit then stand." },
+    { "id": "003", "narration": "Mia points at the street lamp and cheers.", "summary": "Point at a place and cheer." }
+  ]
+}
