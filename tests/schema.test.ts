@@ -134,10 +134,46 @@ test('action references to actors must resolve to an actor id or a point', () =>
   const e2 = errorsOf(badAt);
   assert.equal(e2.length, 1, e2.join(' | '));
   assert.ok(e2[0].startsWith('actions/0/at'), e2[0]);
+  assert.ok(e2[0].includes('unknown actor or place'), e2[0]);
   const goodPointAt = withChanges(skillExample(), {
     actions: [{ t: 0, actor: 'joey', do: 'look', dur: 1.0, at: [1, 1, -3] }],
   });
   assert.deepEqual(errorsOf(goodPointAt), []);
+});
+
+test('at and face_toward may reference place ids', () => {
+  const base = withChanges(skillExample(), {
+    place: [
+      { id: 'h1', asset: 'house_small', pos: [0, 0, -6] },
+      { id: 'lamp', asset: 'lamp_post', pos: [1.5, 0, -4] },
+    ],
+  });
+  const point = withChanges(base, {
+    actions: [{ t: 0, actor: 'joey', do: 'point', dur: 1.0, at: 'lamp' }],
+  });
+  assert.deepEqual(errorsOf(point), []);
+  const turn = withChanges(base, {
+    actions: [{ t: 0, actor: 'joey', do: 'turn', dur: 0.7, face_toward: 'lamp' }],
+  });
+  assert.deepEqual(errorsOf(turn), []);
+  const unknown = withChanges(base, {
+    actions: [{ t: 0, actor: 'joey', do: 'look', dur: 0.6, at: 'bus_stop' }],
+  });
+  const errors = errorsOf(unknown);
+  assert.equal(errors.length, 1, errors.join(' | '));
+  assert.ok(errors[0].includes('bus_stop') && errors[0].includes('lamp'), errors[0]);
+});
+
+test('a camera keyframe past duration_s triggers exactly one semantic error', () => {
+  const shot = withChanges(skillExample(), {
+    camera: [
+      { t: 0, pos: [0, 1.6, 6], look: [0, 1, 0], fov: 40 },
+      { t: 5.5, pos: [0, 1.6, 4.8], look: [0, 1, 0], fov: 40 },
+    ],
+  });
+  const errors = errorsOf(shot);
+  assert.equal(errors.length, 1, errors.join(' | '));
+  assert.equal(errors[0], 'camera/1/t: must not be past duration_s (4.5)');
 });
 
 test('per-action required fields are enforced semantically', () => {

@@ -15,7 +15,7 @@ const VALID = {
   name: 'Joey',
   base: 'male',
   seed: 3,
-  colors: { skin: 'skin', primary: '#e0603a', secondary: '#ffffff' },
+  colors: { skin: 'skin', primary: '#e0603a', secondary: '#ffffff', hair: '#5a3a1a' },
   outfit: { hair: 'boy_hair', hat: 'empty', top: 'tshirt', bottom: 'pants', shoes: 'sneakers', accessory: 'empty' },
 };
 
@@ -39,6 +39,9 @@ test('an unexpected key in a character is named', () => {
   const badOutfit = validateCharacter({ ...VALID, outfit: { ...VALID.outfit, cape: 'cape' } });
   assert.equal(badOutfit.errors.length, 1, badOutfit.errors.join(' | '));
   assert.equal(badOutfit.errors[0], 'outfit: unexpected key "cape"');
+  const badColorKey = validateCharacter({ ...VALID, colors: { ...VALID.colors, primarry: 'red' } });
+  assert.equal(badColorKey.errors.length, 1, badColorKey.errors.join(' | '));
+  assert.equal(badColorKey.errors[0], 'colors: unexpected key "primarry"');
 });
 
 test('base and seed are required and the id pattern is enforced', () => {

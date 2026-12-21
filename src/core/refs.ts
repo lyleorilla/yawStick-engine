@@ -29,12 +29,6 @@ function collectWearableIds(character: unknown, out: Set<string>): void {
   if (typeof outfit === 'object' && outfit !== null) {
     for (const slot of SLOTS) add((outfit as Record<string, unknown>)[slot]);
   }
-  for (const slot of SLOTS) {
-    const w = rec[slot];
-    if (typeof w === 'object' && w !== null && typeof (w as Record<string, unknown>).id === 'string') {
-      add((w as Record<string, unknown>).id);
-    }
-  }
 }
 
 function collectAssetIds(shot: unknown, out: Set<string>): void {

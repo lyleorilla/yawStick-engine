@@ -52,9 +52,11 @@ You write **JSON only**. You never write three.js, HTML or JavaScript.
 - All rotations, including `rot_y`, are in degrees.
 
 ## Allowed actions
-`idle`, `walk` (needs `to`), `run` (needs `to`), `turn` (needs `face_toward`: a point or actor id), `look` (needs `at`),
+`idle`, `walk` (needs `to`), `run` (needs `to`), `turn` (needs `face_toward`: a point, actor id or place id), `look` (needs `at`),
 `wave`, `point` (needs `at`), `talk`, `sit`, `stand`, `jump`, `fall`, `cheer`, `shrug`,
 `emote` (needs `face`: happy, sad, angry, shock, neutral).
+
+`at` and `face_toward` accept `[x,y,z]` points, an actor id (aims at the actor) or a place id (aims at the centre of the placed asset).
 
 `talk` makes the actor's mouth move for the whole `dur`. The app animates the mouth itself, from the audio if there is any, otherwise from the `line` text, so never describe mouth shapes.
 - Use `talk` only for a character who speaks on screen. Put the spoken words in `line`.
@@ -67,6 +69,7 @@ A character is one wearable id per slot plus three colours. Every slot has `empt
 - Slots: `hair`, `hat`, `top`, `bottom`, `shoes`, `accessory`.
 - Starting wearables: hair (empty, boy_hair, girl_hair, long_hair, mohawk), hat (empty, hat, cowboy_hat, beanie, cap), top (empty, tshirt, jacket, dress), bottom (empty, pants, shorts, skirt), shoes (empty, sneakers, boots), accessory (empty, glasses, scarf, backpack). The real list is in `WEARABLE_CATALOG`; use only ids from it.
 - A character has three colours — `skin`, `primary` and `secondary` (palette names or #rrggbb hex). Wearable parts use `primary` or `secondary`, so changing a character's colours recolours its whole outfit.
+- To give one slot its own colour, add the slot name to `colors` with a colour value (for example `"hair": "#5a3a1a"`); it replaces `primary` for that wearable only.
 - A hat hides the hair parts that would poke through it, so hair and hat can be combined.
 - Give each main character a different look: change at least the hair, the top colour and the hat or accessory.
 Character format:

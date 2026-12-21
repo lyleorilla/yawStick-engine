@@ -84,10 +84,12 @@ function semanticShotErrors(shot: AnyRec, ctx: ShotContext): string[] {
   }
   const place = (Array.isArray(shot.place) ? shot.place : []) as AnyRec[];
   const seenPlace = new Set<string>();
+  const placeIds: string[] = [];
   for (const [i, p] of place.entries()) {
     const pid = String(p.id);
     if (seenPlace.has(pid)) errors.push(`place: duplicate place id "${pid}"`);
     seenPlace.add(pid);
+    placeIds.push(pid);
     if (ctx.assets) {
       const asset = String(p.asset);
       if (!ctx.assets.includes(asset)) {
@@ -104,8 +106,8 @@ function semanticShotErrors(shot: AnyRec, ctx: ShotContext): string[] {
     }
     for (const key of ['at', 'face_toward'] as const) {
       const value = a[key];
-      if (typeof value === 'string' && !actorSet.has(value)) {
-        errors.push(`${where}/${key}: unknown actor "${value}" (actors: ${actorList})`);
+      if (typeof value === 'string' && !actorSet.has(value) && !seenPlace.has(value)) {
+        errors.push(`${where}/${key}: unknown actor or place "${value}" (actors: ${actorList}; places: ${placeIds.join(', ')})`);
       }
     }
     const action = String(a['do']);
@@ -123,6 +125,7 @@ function semanticShotErrors(shot: AnyRec, ctx: ShotContext): string[] {
     }
   }
   const camera = (Array.isArray(shot.camera) ? shot.camera : []) as AnyRec[];
+  const duration = shot.duration_s;
   if (camera.length > 0) {
     const first = camera[0].t;
     if (first !== 0) {
@@ -133,6 +136,14 @@ function semanticShotErrors(shot: AnyRec, ctx: ShotContext): string[] {
       const prev = camera[i - 1].t;
       if (!(typeof t === 'number' && typeof prev === 'number' && t > prev)) {
         errors.push(`camera/${i}/t: must be greater than the previous keyframe (${String(prev)})`);
+      }
+    }
+    if (typeof duration === 'number') {
+      for (const [i, c] of camera.entries()) {
+        const t = c.t;
+        if (typeof t === 'number' && t > duration) {
+          errors.push(`camera/${i}/t: must not be past duration_s (${duration})`);
+        }
       }
     }
   }

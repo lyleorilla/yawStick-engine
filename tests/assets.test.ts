@@ -40,26 +40,20 @@ function makeFixture(): Fixture {
     path.join(ep, 'characters', 'joey.json'),
     JSON.stringify({
       id: 'joey',
-      body: '#2b2b2b',
-      hair: { id: 'boy_hair', color: '#5a3a1a' },
-      hat: { id: 'empty' },
-      top: { id: 'tshirt', color: '#e0603a' },
-      bottom: { id: 'empty' },
-      shoes: { id: 'empty' },
-      accessory: { id: 'empty' },
+      base: 'male',
+      seed: 1,
+      colors: { skin: 'skin', primary: '#e0603a', secondary: '#ffffff' },
+      outfit: { hair: 'boy_hair', hat: 'empty', top: 'tshirt', bottom: 'empty', shoes: 'empty', accessory: 'empty' },
     }),
   );
   fs.writeFileSync(
     path.join(ep, 'characters', 'mae.json'),
     JSON.stringify({
       id: 'mae',
-      body: '#444444',
-      hair: { id: 'girl_hair', color: '#111111' },
-      hat: { id: 'empty' },
-      top: { id: 'jacket', color: '#3a5ae0' },
-      bottom: { id: 'empty' },
-      shoes: { id: 'empty' },
-      accessory: { id: 'empty' },
+      base: 'female',
+      seed: 2,
+      colors: { skin: 'tan', primary: '#3a5ae0', secondary: '#ffffff' },
+      outfit: { hair: 'girl_hair', hat: 'empty', top: 'jacket', bottom: 'empty', shoes: 'empty', accessory: 'empty' },
     }),
   );
   fs.writeFileSync(
@@ -178,7 +172,7 @@ test('pullAssets rejects an asset and wearable id collision', () => {
   );
   fs.writeFileSync(
     path.join(fx.ep, 'characters', 'dupe.json'),
-    JSON.stringify({ id: 'dupe', hair: { id: 'dup' } }),
+    JSON.stringify({ id: 'dupe', base: 'male', seed: 1, outfit: { hair: 'dup' } }),
   );
   assert.throws(() => pullAssets({ repoRoot: fx.root, episodeDir: fx.ep }), /collision: dup/);
   fs.rmSync(fx.root, { recursive: true, force: true });

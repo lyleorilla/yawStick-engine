@@ -12,7 +12,13 @@
       "properties": {
         "skin": { "type": "string" },
         "primary": { "type": "string" },
-        "secondary": { "type": "string" }
+        "secondary": { "type": "string" },
+        "hair": { "type": "string" },
+        "hat": { "type": "string" },
+        "top": { "type": "string" },
+        "bottom": { "type": "string" },
+        "shoes": { "type": "string" },
+        "accessory": { "type": "string" }
       },
       "additionalProperties": false
     },

@@ -11,10 +11,13 @@ export type BaseKind = 'male' | 'female' | 'child';
 
 export type OutfitSlots = Record<WearSlot, string>;
 
+export type SlotColors = Partial<Record<WearSlot, string>>;
+
 export type CharacterDef = {
   id: string;
   base: BaseKind;
   colors: CharacterColors;
+  slotColors: SlotColors;
   seed: number;
   outfit: OutfitSlots;
 };
@@ -61,6 +64,7 @@ export function loadCharacter(repoRoot: string, episodeDir: string, id: string):
     fail(file, 'base must be male, female or child');
   }
   const colors = resolveCharacterColors((raw.colors ?? {}) as Partial<CharacterColors>);
+  const slotColors = resolveSlotColors(raw.colors);
   const seed = raw.seed;
   if (typeof seed !== 'number' || !Number.isFinite(seed)) fail(file, 'seed must be a finite number');
   const outfit = {} as OutfitSlots;
@@ -77,7 +81,27 @@ export function loadCharacter(repoRoot: string, episodeDir: string, id: string):
     }
     outfit[slot] = value;
   }
-  return { id, base: raw.base, colors, seed, outfit };
+  return { id, base: raw.base, colors, slotColors, seed, outfit };
+}
+
+const COLOR_KEYS = new Set<string>(['skin', 'primary', 'secondary', ...SLOTS]);
+
+export function resolveSlotColors(rawColors: unknown): SlotColors {
+  const out: SlotColors = {};
+  if (rawColors === undefined) return out;
+  if (typeof rawColors !== 'object' || rawColors === null) fail('colors', 'must be an object');
+  for (const key of Object.keys(rawColors as Record<string, unknown>)) {
+    if (!COLOR_KEYS.has(key)) fail(`colors`, `unexpected key "${key}"`);
+    if (key === 'skin' || key === 'primary' || key === 'secondary') continue;
+    const value = (rawColors as Record<string, unknown>)[key];
+    if (typeof value !== 'string') fail(`colors.${key}`, 'must be a colour name or #rrggbb hex');
+    try {
+      out[key as WearSlot] = resolveColor(value);
+    } catch (err) {
+      fail(`colors.${key}`, err instanceof Error ? err.message : String(err));
+    }
+  }
+  return out;
 }
 
 function wearablesBySlot(repoRoot: string): Record<WearSlot, string[]> {
@@ -132,7 +156,7 @@ export function resolveOutfit(repoRoot: string, character: CharacterDef): Resolv
         size: p.size,
         pos: p.pos,
         rot: p.rot,
-        color: resolvePartColor(p.color, character.colors),
+        color: resolvePartColor(p.color, character, w.slot),
         ...(p.fit ? { fit: p.fit } : {}),
       });
     }
@@ -141,8 +165,9 @@ export function resolveOutfit(repoRoot: string, character: CharacterDef): Resolv
   return { worn, hidden: [...hiddenReport].sort(), parts };
 }
 
-function resolvePartColor(color: string, colors: CharacterColors): string {
-  if (color === 'primary') return colors.primary;
+function resolvePartColor(color: string, character: CharacterDef, slot: WearSlot): string {
+  const colors = character.colors;
+  if (color === 'primary') return character.slotColors[slot] ?? colors.primary;
   if (color === 'secondary') return colors.secondary;
   try {
     return resolveColor(color);
