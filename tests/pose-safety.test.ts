@@ -20,7 +20,7 @@ const CASES: Array<{ label: string; action: Parameters<typeof buildClip>[0]; par
     label: 'sit',
     action: 'sit',
     params: { dur: 1.0 },
-    root: (t, dur) => (t >= dur - 1e-9 ? { min: -0.241, max: -0.239 } : { min: -0.241, max: 1e-9 }),
+    root: (t, dur) => (t >= dur - 1e-9 ? { min: -0.368, max: -0.366 } : { min: -0.368, max: 1e-9 }),
   },
   { label: 'stand', action: 'stand', params: { dur: 1.2 }, root: () => ({ min: -0.25, max: 0.05 }) },
   { label: 'jump', action: 'jump', params: { dur: 1.2 }, root: () => ({ min: -0.09, max: 0.46 }) },
@@ -31,7 +31,7 @@ const CASES: Array<{ label: string; action: Parameters<typeof buildClip>[0]; par
   { label: 'idle', action: 'idle', params: { dur: 2.0 }, root: () => ({ min: -1e-9, max: 1e-9 }) },
 ];
 
-const SIT_END = -0.24;
+const SIT_END = -0.367;
 const JUMP_PEAK = 0.45;
 const FALL_END = -0.42;
 

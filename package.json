@@ -10,7 +10,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "tsc -p tsconfig.json && node --test dist/tests/*.test.js"
+    "test": "tsc -p tsconfig.json && node --test dist/tests/*.test.js",
+    "serve": "tsc -p tsconfig.json && node dist/src/server/main.js"
   },
   "repository": {
     "type": "git",
@@ -23,9 +24,11 @@
   "homepage": "https://github.com/lyleorilla/yawStick-engine#readme",
   "devDependencies": {
     "@types/node": "^20.19.43",
+    "@types/three": "^0.187.0",
     "typescript": "^7.1.2"
   },
   "dependencies": {
-    "ajv": "8.20.0"
+    "ajv": "8.20.0",
+    "three": "^0.188.0"
   }
 }

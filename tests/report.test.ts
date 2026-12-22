@@ -151,47 +151,48 @@ test('an actor that exits frame only at the end shows high start/middle and a fa
   assert.ok(aif.end <= 0.1, `end ${aif.end}`);
 });
 
-test('planted feet do not slide: stance-foot world speed stays within tolerance of body speed', () => {
-  const shot = baseShot();
-  shot.duration_s = 2.5;
-  shot.actions = [{ t: 0, actor: 'a', do: 'walk', dur: 2.5, to: [2, 0, 0] }];
-  const bodySpeed = 2 / 2.5;
+const SLIP_CASES: Array<{ action: 'walk' | 'run'; dist: number; dur: number; tol: number }> = [
+  { action: 'walk', dist: 2.0, dur: 2.5, tol: 0.2 },
+  { action: 'walk', dist: 4.0, dur: 2.5, tol: 0.35 },
+  { action: 'run', dist: 8.0, dur: 2.0, tol: 0.5 },
+];
+
+test('planted feet do not slide: worst stance-foot speed stays under measured x1.5 per case', () => {
   const dt = 1 / 60;
-  const tStart = 0.3;
-  const tEnd = 2.45;
-  let prev: ReturnType<typeof renderFrame> | null = null;
-  const footSpeeds: Array<{ t: number; planted: number; body: number }> = [];
-  for (let t = tStart; t <= tEnd + 1e-9; t += dt) {
-    const frame = renderFrame(shot, Math.min(t, 2.5), ctxFor(shot));
-    const actor = frame.actors[0];
-    const body = Math.hypot(
-      actor.pos[0] - (prev?.actors[0].pos[0] ?? actor.pos[0]),
-      actor.pos[2] - (prev?.actors[0].pos[2] ?? actor.pos[2]),
-    ) / dt;
-    if (prev) {
-      const actorPrev = prev.actors[0];
-      for (const foot of ['foot_l', 'foot_r'] as const) {
-        const other = foot === 'foot_l' ? 'foot_r' : 'foot_l';
-        const isPlanted = actor.positions[foot][1] <= actor.positions[other][1] + 1e-6;
-        if (!isPlanted) continue;
-        const speed = Math.hypot(
-          actor.positions[foot][0] - actorPrev.positions[foot][0],
-          actor.positions[foot][2] - actorPrev.positions[foot][2],
-        ) / dt;
-        footSpeeds.push({ t, planted: speed, body });
+  for (const c of SLIP_CASES) {
+    const shot = baseShot();
+    shot.duration_s = c.dur;
+    shot.actions = [{ t: 0, actor: 'a', do: c.action, dur: c.dur, to: [c.dist, 0, 0] }];
+    const bodySpeed = c.dist / c.dur;
+    let prev: ReturnType<typeof renderFrame> | null = null;
+    let sampled = 0;
+    let worst = 0;
+    for (let t = 0.3; t <= c.dur - 0.05 + 1e-9; t += dt) {
+      const frame = renderFrame(shot, Math.min(t, c.dur), ctxFor(shot));
+      const actor = frame.actors[0];
+      if (prev) {
+        const actorPrev = prev.actors[0];
+        for (const foot of ['foot_l', 'foot_r'] as const) {
+          const other = foot === 'foot_l' ? 'foot_r' : 'foot_l';
+          if (actor.positions[foot][1] > actor.positions[other][1] + 1e-6) continue;
+          const speed = Math.hypot(
+            actor.positions[foot][0] - actorPrev.positions[foot][0],
+            actor.positions[foot][2] - actorPrev.positions[foot][2],
+          ) / dt;
+          sampled++;
+          if (speed > worst) worst = speed;
+        }
       }
+      prev = frame;
     }
-    prev = frame;
+    assert.ok(sampled > 80, `${c.action} ${bodySpeed} m/s: sampled only ${sampled} planted-foot steps`);
+    assert.ok(
+      worst <= c.tol,
+      `${c.action} at ${bodySpeed.toFixed(2)} m/s: worst planted-foot speed ${worst.toFixed(3)} m/s exceeds tolerance ${c.tol} m/s`,
+    );
+    const start = renderFrame(shot, 0, ctxFor(shot)).actors[0].pos;
+    const end = renderFrame(shot, c.dur, ctxFor(shot)).actors[0].pos;
+    const displacement = Math.hypot(end[0] - start[0], end[2] - start[2]);
+    assert.ok(Math.abs(displacement - c.dist) <= 0.01, `${c.action}: root displacement ${displacement} should equal ${c.dist}`);
   }
-  assert.ok(footSpeeds.length > 100, 'sampled the whole walk');
-  const tolerance = Math.max(0.15, 0.35 * bodySpeed);
-  const worst = Math.max(...footSpeeds.map((s) => s.planted));
-  assert.ok(
-    worst <= tolerance,
-    `worst planted-foot speed ${worst.toFixed(3)} m/s exceeds tolerance ${tolerance.toFixed(3)} m/s (body ${bodySpeed.toFixed(3)})`,
-  );
-  const start = renderFrame(shot, 0, ctxFor(shot)).actors[0].pos;
-  const end = renderFrame(shot, 2.5, ctxFor(shot)).actors[0].pos;
-  const displacement = Math.hypot(end[0] - start[0], end[2] - start[2]);
-  assert.ok(Math.abs(displacement - 2) <= 0.01, `root displacement ${displacement} should equal the to distance 2`);
 });

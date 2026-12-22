@@ -271,15 +271,15 @@ function talkClip(params: ClipParams): PoseClip {
 function sitClip(params: ClipParams): PoseClip {
   const dur = params.dur ?? 1.0;
   const seated = {
-    rootOffset: [0, -0.24, 0] as Vec3,
+    rootOffset: [0, -0.367, 0] as Vec3,
     joints: {
       torso: [8, 0, 0],
-      upper_leg_l: [-80, 0, 4],
-      upper_leg_r: [-80, 0, -4],
-      lower_leg_l: [95, 0, 0],
-      lower_leg_r: [95, 0, 0],
-      foot_l: [15, 0, 0],
-      foot_r: [15, 0, 0],
+      upper_leg_l: [-85, 0, 4],
+      upper_leg_r: [-85, 0, -4],
+      lower_leg_l: [90, 0, 0],
+      lower_leg_r: [90, 0, 0],
+      foot_l: [0, 0, 0],
+      foot_r: [0, 0, 0],
       upper_arm_l: [12, 0, 10],
       lower_arm_l: [35, 0, 0],
       upper_arm_r: [12, 0, -10],
