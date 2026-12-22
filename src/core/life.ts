@@ -55,14 +55,17 @@ export type FaceState = {
   eyes: EyeShape;
   browAngle: number;
   restingMouthOpen: number;
+  // Mouth corner curve: +1 corners up (happy), -1 corners down (sad),
+  // 0 flat. Rendered as two thin angled boxes at the mouth ends.
+  mouthCurve: number;
 };
 
 const FACE_TABLE: Record<EmoteFace, FaceState> = {
-  happy: { face: 'happy', eyes: 'soft', browAngle: -8, restingMouthOpen: 0.14 },
-  sad: { face: 'sad', eyes: 'flat', browAngle: 10, restingMouthOpen: 0.06 },
-  angry: { face: 'angry', eyes: 'angry', browAngle: 16, restingMouthOpen: 0.1 },
-  shock: { face: 'shock', eyes: 'wide', browAngle: -14, restingMouthOpen: 0.28 },
-  neutral: { face: 'neutral', eyes: 'round', browAngle: 0, restingMouthOpen: 0.02 },
+  happy: { face: 'happy', eyes: 'soft', browAngle: -8, restingMouthOpen: 0.14, mouthCurve: 1 },
+  sad: { face: 'sad', eyes: 'flat', browAngle: 10, restingMouthOpen: 0.06, mouthCurve: -1 },
+  angry: { face: 'angry', eyes: 'angry', browAngle: 16, restingMouthOpen: 0.1, mouthCurve: 0 },
+  shock: { face: 'shock', eyes: 'wide', browAngle: -14, restingMouthOpen: 0.28, mouthCurve: 0 },
+  neutral: { face: 'neutral', eyes: 'round', browAngle: 0, restingMouthOpen: 0.02, mouthCurve: 0 },
 };
 
 export function faceState(face: EmoteFace): FaceState {

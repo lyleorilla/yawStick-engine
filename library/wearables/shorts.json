@@ -4,6 +4,6 @@
   "anchor": "hips",
   "hides": [],
   "parts": [
-    { "kind": "cylinder", "size": [0.105, 0.55, 0.105], "pos": [0, -0.11, 0], "rot": [0, 0, 0], "color": "primary", "fit": "bone", "anchor": "upper_leg_l" }
+    { "kind": "cylinder", "size": [0.136, 0.55, 0.136], "pos": [0, -0.11, 0], "rot": [0, 0, 0], "color": "primary", "fit": "bone", "anchor": "upper_leg_l" }
   ]
 }

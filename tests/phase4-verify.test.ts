@@ -29,7 +29,7 @@ test('phase 4a: load gallery slots module', async () => {
   buildGallerySlots = slotsModule.buildGallerySlots;
 });
 
-test('phase 4a: all 168 gallery tiles render successfully', () => {
+test('phase 4a: all 190 gallery tiles render successfully', () => {
   if (!buildGallerySlots) throw new Error('buildGallerySlots not loaded');
   const library = {
     assets: assetCatalog(root).map((e) => e.id),
@@ -51,7 +51,7 @@ test('phase 4a: all 168 gallery tiles render successfully', () => {
       })),
   };
   const slots = buildGallerySlots(library as any, episode);
-  assert.equal(slots.length, 168, 'total tiles');
+  assert.equal(slots.length, 190, 'total tiles');
 
   const failures: string[] = [];
   for (const slot of slots) {
@@ -65,7 +65,7 @@ test('phase 4a: all 168 gallery tiles render successfully', () => {
   assert.equal(failures.length, 0, 'all tiles render');
 });
 
-test('phase 4a: all 168 tiles are unique with visible labels', () => {
+test('phase 4a: all 190 tiles are unique with visible labels', () => {
   const library = {
     assets: assetCatalog(root).map((e) => e.id),
     wearables: wearableCatalog(root),
@@ -458,7 +458,7 @@ test('phase 4a: side and front tiles have same subject height within 10%', async
 });
 
 console.log('\n=== PHASE 4A VERIFICATION ===');
-console.log('Total expected tiles: 168');
+console.log('Total expected tiles: 190');
 console.log('  - 7 assets alone');
 console.log('  - 2 scale tiles (house_small, bench)');
 console.log('  - 19 wearables alone on mannequin');

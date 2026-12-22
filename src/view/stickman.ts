@@ -4,8 +4,18 @@ import { BONE_LENGTHS, RIG_JOINTS, RIG_OFFSETS, mirrorJoint, type RigJoint, type
 import { FRAME_ASPECT, type ActorFrame, type FrameState } from '../core/render.js';
 import type { AssetDef, AssetPart } from '../core/catalog.js';
 import type { ResolvedOutfit, ResolvedOutfitPart } from '../core/outfit.js';
+import { faceState, FACES, type EmoteFace, type EyeShape } from '../core/life.js';
 
-export type ActorVisual = { skin: string; outfit: ResolvedOutfit | null };
+// Eye shape -> horizontal/vertical scale factors applied to the eye geometry.
+const EYE_SCALE: Record<EyeShape, [number, number]> = {
+  round: [1, 1],
+  flat: [1.3, 0.6],
+  wide: [1.4, 1.4],
+  angry: [0.9, 0.7],
+  soft: [1.1, 0.8],
+};
+
+export type ActorVisual = { skin: string; outfit: ResolvedOutfit | null; headOnly?: boolean; headNeck?: boolean };
 
 export type Palette = { primary: string; secondary: string };
 
@@ -62,7 +72,9 @@ function partGeometry(kind: AssetPart['kind'], sx: number, sy: number, sz: numbe
   if (kind === 'box') return new THREE.BoxGeometry(sx, sy, sz);
   if (kind === 'cylinder') return new THREE.CylinderGeometry(Math.max(sx, sz) / 2, Math.max(sx, sz) / 2, sy, 10);
   if (kind === 'cone') return new THREE.ConeGeometry(Math.max(sx, sz) / 2, sy, 10);
-  return new THREE.IcosahedronGeometry(Math.max(sx, sy, sz) / 2, 0);
+  // Detail 2: reads as a sphere from every angle — detail 0's flat facets
+  // made a centred hair crown look like a slab on one side of the face.
+  return new THREE.IcosahedronGeometry(Math.max(sx, sy, sz) / 2, 2);
 }
 
 function addPiece(scene: THREE.Scene, geom: THREE.BufferGeometry, material: THREE.Material, pos: THREE.Vector3, q: THREE.Quaternion): THREE.Mesh {
@@ -103,47 +115,100 @@ function addOutfitPart(scene: THREE.Scene, actor: ActorFrame, rots: Record<RigJo
 function addActor(scene: THREE.Scene, actor: ActorFrame, visual: ActorVisual): void {
   const rots = worldRots(actor);
   const skin = mat(visual.skin);
-  for (const joint of RIG_JOINTS) {
-    const entry = RIG_OFFSETS[joint];
-    if (entry.parent === null) continue;
-    const radius = BONE_RADII[joint];
-    if (radius === undefined) continue;
-    addBone(scene, actor.positions[entry.parent], actor.positions[joint], radius, skin);
-  }
-  for (const side of ['_l', '_r'] as const) {
-    const arm = `lower_arm${side}` as RigJoint;
-    const leg = `foot${side}` as RigJoint;
-    const armQ = quat(rots[arm]);
-    const handOffset = new THREE.Vector3(0, -BONE_LENGTHS[arm], 0).applyQuaternion(armQ);
-    const handPos = new THREE.Vector3(actor.positions[arm][0], actor.positions[arm][1], actor.positions[arm][2]).add(handOffset);
-    addPiece(scene, new THREE.SphereGeometry(0.048, 10, 8), skin, handPos, new THREE.Quaternion());
-    const legQ = quat(rots[leg]);
-    const footOffset = new THREE.Vector3(0, -0.035, 0.085).applyQuaternion(legQ);
-    const footPos = new THREE.Vector3(actor.positions[leg][0], actor.positions[leg][1], actor.positions[leg][2]).add(footOffset);
-    addPiece(scene, new THREE.BoxGeometry(0.1, 0.07, 0.19), skin, footPos, legQ);
+  // headOnly close-ups render just the head+hair+face: no body bones, hands,
+  // feet or body-anchored outfit parts, so nothing reaches the tile bottom.
+  const headOnly = visual.headOnly === true;
+  if (!headOnly) {
+    for (const joint of RIG_JOINTS) {
+      const entry = RIG_OFFSETS[joint];
+      if (entry.parent === null) continue;
+      const radius = BONE_RADII[joint];
+      if (radius === undefined) continue;
+      addBone(scene, actor.positions[entry.parent], actor.positions[joint], radius, skin);
+    }
+    for (const side of ['_l', '_r'] as const) {
+      const arm = `lower_arm${side}` as RigJoint;
+      const leg = `foot${side}` as RigJoint;
+      const armQ = quat(rots[arm]);
+      const handOffset = new THREE.Vector3(0, -BONE_LENGTHS[arm], 0).applyQuaternion(armQ);
+      const handPos = new THREE.Vector3(actor.positions[arm][0], actor.positions[arm][1], actor.positions[arm][2]).add(handOffset);
+      addPiece(scene, new THREE.SphereGeometry(0.048, 10, 8), skin, handPos, new THREE.Quaternion());
+      const legQ = quat(rots[leg]);
+      const footOffset = new THREE.Vector3(0, -0.035, 0.085).applyQuaternion(legQ);
+      const footPos = new THREE.Vector3(actor.positions[leg][0], actor.positions[leg][1], actor.positions[leg][2]).add(footOffset);
+      addPiece(scene, new THREE.BoxGeometry(0.1, 0.07, 0.19), skin, footPos, legQ);
+    }
   }
   const headQ = quat(rots.head);
   const headCenter = new THREE.Vector3(actor.positions.head[0], actor.positions.head[1], actor.positions.head[2]).add(
     new THREE.Vector3(0, 0.15, 0).applyQuaternion(headQ),
   );
   addPiece(scene, new THREE.SphereGeometry(0.147, 14, 10), skin, headCenter, headQ);
-  const faceMat = mat('#252a33');
-  const eyeOpen = Math.max(0.08, Math.min(1, actor.eyesOpen));
-  for (const dx of [-0.055, 0.055]) {
-    const eyePos = headCenter.clone().add(new THREE.Vector3(dx, 0.045, 0.118).applyQuaternion(headQ));
-    const eye = addPiece(scene, new THREE.SphereGeometry(0.024, 8, 6), faceMat, eyePos, headQ);
-    eye.scale.set(1, eyeOpen, 1);
+  // Close-ups (face/mouth/head tiles) keep a neck stub that always runs past
+  // the tile bottom (bottom-crop): the bare head is square, and in a 9:16
+  // tile its width caps the fill at ~0.54 — below the 55% gate.
+  if (visual.headNeck === true) {
+    const headPos = actor.positions.head;
+    const neckBottom = new THREE.Vector3(headPos[0], headPos[1], headPos[2]).add(
+      new THREE.Vector3(0, -0.6, 0).applyQuaternion(headQ),
+    );
+    addBone(scene, headPos, [neckBottom.x, neckBottom.y, neckBottom.z], 0.055, skin);
   }
-  const mouthPos = headCenter.clone().add(new THREE.Vector3(0, -0.055, 0.128).applyQuaternion(headQ));
+  const faceMat = mat('#252a33');
+
+  // Per-emote face parameters (brow angle, eye shape, resting mouth).
+  const fs = (FACES as readonly string[]).includes(actor.face)
+    ? faceState(actor.face as EmoteFace)
+    : faceState('neutral');
+  const eyeOpen = Math.max(0.08, Math.min(1, actor.eyesOpen));
+  const eyeScale = EYE_SCALE[fs.eyes] ?? EYE_SCALE.round;
+  const browRad = fs.browAngle * DEG;
+
+  // Eyes: placed proud of the local head surface (surface z = 0.129 at this
+  // offset; centre at 0.140 keeps the eye cap clearly outside the face and
+  // clear of the hair-crown blob, which would otherwise envelop it).
+  for (const dx of [-0.055, 0.055]) {
+    const eyePos = headCenter.clone().add(new THREE.Vector3(dx, 0.045, 0.140).applyQuaternion(headQ));
+    const eye = addPiece(scene, new THREE.SphereGeometry(0.024, 8, 6), faceMat, eyePos, headQ);
+    eye.scale.set(eyeScale[0], eyeScale[1] * eyeOpen, eyeScale[0]);
+  }
+
+  // Eyebrows: thin dark boxes above each eye, rotated by the emote brow angle.
+  for (const dx of [-0.055, 0.055]) {
+    const browPos = headCenter.clone().add(new THREE.Vector3(dx, 0.095, 0.118).applyQuaternion(headQ));
+    const brow = addPiece(scene, new THREE.BoxGeometry(0.05, 0.012, 0.02), faceMat, browPos, headQ);
+    brow.rotateX(-browRad);
+  }
+
+  // Mouth: width varies per emote; height grows with openness. Centre pushed to
+  // z = 0.146 so the box (depth 0.02) protrudes past the local surface (0.136).
+  const mouthWidth = 0.045 + fs.restingMouthOpen * 0.12;
+  const mouthPos = headCenter.clone().add(new THREE.Vector3(0, -0.055, 0.146).applyQuaternion(headQ));
   const mouthOpen = Math.max(0, Math.min(1, actor.mouthOpen));
   addPiece(
     scene,
-    new THREE.BoxGeometry(0.055, 0.012 + mouthOpen * 0.06, 0.02),
+    new THREE.BoxGeometry(mouthWidth, 0.012 + mouthOpen * 0.06, 0.02),
     faceMat,
     mouthPos,
     headQ,
   );
+
+  // Mouth corners: two thin angled boxes suggesting the emote curve — corners
+  // up for happy (+0.012 y, tilted +25deg), down for sad (-0.012, -25deg),
+  // flat for the other faces (no corner boxes).
+  const curve = fs.mouthCurve;
+  if (curve !== 0) {
+    const cornerY = -0.055 + curve * 0.012;
+    for (const dx of [-1, 1]) {
+      const cornerPos = headCenter
+        .clone()
+        .add(new THREE.Vector3(dx * (mouthWidth / 2 - 0.006), cornerY, 0.146).applyQuaternion(headQ));
+      const corner = addPiece(scene, new THREE.BoxGeometry(0.016, 0.008, 0.012), faceMat, cornerPos, headQ);
+      corner.rotateZ(dx * curve * 25 * DEG);
+    }
+  }
   for (const part of visual.outfit?.parts ?? []) {
+    if (headOnly && part.anchor !== 'head') continue;
     addOutfitPart(scene, actor, rots, part, false);
     addOutfitPart(scene, actor, rots, part, true);
   }

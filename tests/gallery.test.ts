@@ -50,11 +50,12 @@ test('gallery-slots.js is a standalone browser module with no imports', () => {
 
 test('slot inventory matches the agreed gallery spec', () => {
   const byKind = (prefix: string) => slots.filter((s) => s.label.startsWith(prefix)).length;
-  assert.equal(slots.length, 7 + 2 + 19 + 3 + 5 + 3 + 120 + 9, 'total tiles');
+  assert.equal(slots.length, 7 + 2 + 19 + 3 + 22 + 5 + 3 + 120 + 9, 'total tiles');
   assert.equal(byKind('asset '), 7);
   assert.equal(byKind('scale '), 2);
   assert.equal(byKind('wearable '), 19);
   assert.equal(byKind('hat over '), 3);
+  assert.equal(byKind('head '), 22);
   assert.equal(byKind('face '), 5);
   assert.equal(byKind('mouth '), 3);
   assert.equal(byKind('clip '), 12 * 5 * 2);
