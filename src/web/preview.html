@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stickman Studio preview</title>
+  <script type="importmap">
+    { "imports": { "three": "/three/build/three.module.js" } }
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #14171d; color: #e8ebf0; font: 14px/1.4 system-ui, sans-serif; }
+    header { padding: 16px 20px; border-bottom: 1px solid #2a2f38; background: #14171d; }
+    h1 { margin: 0 0 4px; font-size: 18px; }
+    #glLine { font-size: 13px; font-weight: 600; margin: 4px 0; }
+    #glLine.ok { color: #9be09b; }
+    #glLine.bad { color: #e06666; }
+    #status { color: #9aa3b0; font-size: 13px; margin: 4px 0; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
+    nav button { padding: 4px 10px; border: 1px solid #3a3f48; background: #1d222b; color: #c6ccd6; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    nav button:hover { background: #2a2f38; }
+    nav button.active { background: #3b62c9; border-color: #3b62c9; color: #fff; }
+    nav button:disabled { opacity: 0.5; cursor: default; }
+    main { display: flex; gap: 20px; padding: 18px 20px; align-items: flex-start; flex-wrap: wrap; }
+    video { background: #000; border: 1px solid #2a2f38; border-radius: 6px; }
+    #log { background: #0e1116; color: #9be09b; border: 1px solid #2a2f38; border-radius: 4px; font: 11px/1.5 monospace; padding: 10px; max-width: 520px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Stickman Studio preview</h1>
+    <p id="glLine">WebGL2: checking…</p>
+    <p id="status">loading…</p>
+    <nav id="shotNav"></nav>
+  </header>
+  <main>
+    <video id="player" controls width="360" height="640"></video>
+    <pre id="log"></pre>
+  </main>
+  <script>window.STICKMAN_TOKEN = '__STICKMAN_TOKEN__';</script>
+  <script type="module" src="/web/preview.js"></script>
+</body>
+</html>

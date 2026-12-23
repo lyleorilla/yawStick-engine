@@ -16,7 +16,7 @@ function jsonFile(file: string): unknown {
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
-function episodeDir(ctx: ApiCtx, slug: string): string | null {
+export function episodeDir(ctx: ApiCtx, slug: string): string | null {
   if (!isSlug(slug)) return null;
   if (existsSync(path.join(ctx.workspace, 'episodes', slug))) {
     return resolveEpisodeDir(ctx.root, ctx.workspace, slug);

@@ -2,6 +2,7 @@ node_modules/
 dist/
 *.mp4
 *.wav
+previews/
 .stickman-cache/
 .frame-cache/
 .playwright-mcp/

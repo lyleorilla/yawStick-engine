@@ -20,6 +20,7 @@ export const WEB_ALIASES: Record<string, string> = {
   '/gallery': 'gallery.html',
   '/gallery.js': 'gallery.js',
   '/gallery-slots.js': 'gallery-slots.js',
+  '/preview': 'preview.html',
 };
 
 export type StaticResult = { file: string; mime: string } | { status: 403 | 404 };
